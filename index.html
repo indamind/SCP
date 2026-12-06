@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#161614"><title>Зона-BE-19 — Архив Привратников</title><meta name="description" content="Подземный комплекс Фонда SCP в Валлонии. Открытая часть дела о людях, Порогах и пяти ярусах Зоны-BE-19."><link rel="stylesheet" href="style.css"></head>
+<body><div class="be19" id="top">
+<a class="skip" href="#archive">К материалам дела</a>
+<header class="mast"><div class="wrap mastInner">
+<a href="#top" class="brand" aria-label="Фонд SCP, к началу"><svg class="seal" viewBox="0 0 48 48" aria-hidden="true"><path d="m24 2 5 6 8 1 3 8 6 6-4 8-1 8-9 2-8 5-8-5-9-2-1-8-4-8 6-6 3-8 8-1z" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="24" cy="24" r="15.5" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><path id="pointer" d="M22 5h4v10h4l-6 7-6-7h4z"/><use href="#pointer" transform="rotate(120 24 24)"/><use href="#pointer" transform="rotate(240 24 24)"/></g></svg><span><b>ФОНД SCP</b><small>ВНУТРЕННИЙ АРХИВ</small></span></a>
+<nav aria-label="Разделы архива"><button data-open="people">Персонал</button><button data-open="levels">Комплекс</button><button data-open="objects">Пороги</button></nav>
+<button class="fx" aria-pressed="true" aria-label="Эффекты камеры" title="Эффекты камеры"><svg viewBox="0 0 23 18" aria-hidden="true"><path d="M1 9h4l2-6 3 12 3-11 3 8 2-3h4"/></svg><span>Помехи <strong id="fxState">вкл</strong></span></button>
+</div></header>
+<main>
+<section class="cover"><div class="wrap coverGrid">
+<div class="coverText"><div class="tag"><i></i>ВАЛЛОНИЯ, БЕЛЬГИЯ</div>
+<h1><span>ЗОНА</span><span>BE-19</span></h1>
+<p>Под заброшенной шахтой в двухстах метрах от поверхности хранят двери, вырезанные вместе со стенами. Из-за одной только что постучали.</p>
+<button class="primary" data-open="brief">Пройти инструктаж <svg viewBox="0 0 22 16" aria-hidden="true"><path d="M1 8h18M13 2l6 6-6 6"/></svg></button></div>
+<div class="visual"><div class="mount"><div class="plate"><div class="camera" id="camera" role="img" aria-label="Тёмная Галерея с одинокой фигурой у красного Порога"></div><span class="reticle a"></span><span class="reticle b"></span><span class="rec"><i></i> REC</span><span class="camId" id="camId">CAM / 05</span><div class="frameTick"></div></div>
+<div class="paperCaption"><span id="caption">Галерея, ярус −5</span><span class="bar" aria-hidden="true"></span></div></div>
+<span class="tape" aria-hidden="true"></span><span class="stamp" aria-hidden="true">ЗАСЕКРЕЧЕНО</span>
+<div class="transport"><span>КАДР <b id="frameNo">01</b> / 03</span><div><button data-step="-1" aria-label="Предыдущий кадр">‹</button><button data-step="1" aria-label="Следующий кадр">›</button></div></div>
+</div>
+</div></section>
+<section id="archive" class="archive"><div class="wrap">
+<div class="sectionHead"><div class="headTitle"><span class="hash" aria-hidden="true"></span><h2>Материалы дела</h2></div><span class="sectionIndex">BE-19 / ОПАП</span></div>
+<div class="folders">
+<button class="folder" data-open="people"><span class="fileArt portrait" role="img" aria-label="Портрет доктора Девоса"></span><span class="fileCode">ЛИЧНЫЕ ДЕЛА</span><span class="fileName">Персонал <i>↗</i></span><span class="fileDesc">Одиннадцать лиц Зоны</span></button>
+<button class="folder" data-open="levels"><span class="fileArt mine" role="img" aria-label="Заброшенная шахта в Валлонии"></span><span class="fileCode">ПЛАН ОБЪЕКТА</span><span class="fileName">Комплекс <i>↗</i></span><span class="fileDesc">Пять ярусов под шахтой</span></button>
+<button class="folder" data-open="objects"><span class="fileArt pool" role="img" aria-label="Кафельные залы за Порогом"></span><span class="fileCode">ПОЛЕВОЙ КАТАЛОГ</span><span class="fileName">Пороги <i>↗</i></span><span class="fileDesc">Двери и средства сдерживания</span></button>
+</div></div></section></main>
+<footer><div class="wrap foot"><span>ЗОНА-BE-19 <i>/</i> NICE VINYL</span><button data-open="credits">Об архиве</button></div></footer>
+<dialog id="dossier" aria-labelledby="docTitle"><div class="docHead"><span id="docMark">BE-19</span><button class="close" aria-label="Закрыть досье">Закрыть <b>×</b></button></div><div class="docScroll"><h2 id="docTitle"></h2><div id="docBody"></div></div></dialog>
+</div><script src="archive.js"></script></body></html>
