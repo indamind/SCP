@@ -20,6 +20,63 @@ function mountArchive(root) {
     ['Нико · D-4091','Персонал класса D','Блок D / ярус −4','В документах его имя заменяет номер D-4091. Сотрудники класса D выходят на испытания под конвоем и живут отдельно от остальных.','Узнать его можно по татуировкам над воротом оранжевой робы.','id-9'],
     ['Астрид Кляйн','Старший исследователь','Прикладные аномалии / ярус −3','Работает в соседнем с ОПАП научном секторе. Её отдел изучает практическое применение аномалий. В лабораториях у двух отделов разные руководители.','Идеально выглаженный халат и папка документов под рукой.','id-10']
   ];
+  const publicDetails = [
+  [
+    "Arnaud Devos",
+    "Длинные тёмные волнистые волосы, тонкие усы и аккуратная бородка; косой шрам на левой брови. Узкие красные скрининговые очки, чёрная водолазка, серебряная цепочка.",
+    "Старший исследователь, руководитель Отдела пространственных аномалий и Порогов (ОПАП)."
+  ],
+  [
+    "Étienne Vermeer",
+    "Пепельно-белые волосы, узкие красные скрининговые очки, серебряный гвоздик в ухе. На шее — чёрная татуировка с ботаническим узором.",
+    "Заместитель директора Зоны-BE-19, куратор Службы внутренней безопасности и Комитета по этике."
+  ],
+  [
+    "Bram Dekker",
+    "Растрёпанные чёрные волосы, светло-серые глаза, три параллельных шрама через левую бровь, веко и скулу. Белая рубашка, ослабленный чёрный галстук, тёмное пальто.",
+    "Капитан прикомандированной МОГ «Гончие Порога»."
+  ],
+  [
+    "Henri Baudouin",
+    "Седые волосы, зачёсанные назад, серые глаза. Тёмный костюм-тройка, золотые запонки с гравировкой.",
+    "Директор Зоны-BE-19."
+  ],
+  [
+    "Claire Vandenberg",
+    "Тёмно-русые волосы, собранные хирургической шпилькой; белый халат поверх чёрной одежды.",
+    "Главный врач и начальник медицинского крыла."
+  ],
+  [
+    "Luc Mertens",
+    "Растрёпанные светло-каштановые волосы, тёмный свитер, бейдж. Обычно при нём планшет и связка ключей.",
+    "Старший инженер-техник ОПАП."
+  ],
+  [
+    "Marthe De Smet",
+    "Строгое каре с проседью, тонкая металлическая оправа очков, закрытая серая одежда.",
+    "Старший архивариус Зоны-BE-19, специалист по антимеметическим угрозам."
+  ],
+  [
+    "Sophie Duval",
+    "Тёмно-рыжие волосы, зелёные глаза; белый халат, туфли на невысоком каблуке.",
+    "Штатный психолог и профайлер."
+  ],
+  [
+    "Viktor Peeters",
+    "Крепкое телосложение, короткая стрижка, сломанный нос. Чёрная тактическая форма охраны.",
+    "Старший надзиратель и начальник конвоя сектора класса D."
+  ],
+  [
+    "Nico / D-4091",
+    "Выбритые виски, тёмные глаза, татуировки над воротом оранжевой робы; шрам на правой щеке и шее.",
+    "Персонал класса D."
+  ],
+  [
+    "Astrid Klein",
+    "Светлые волосы, собранные в пучок, матовая помада. Выглаженный белый халат, папка документов.",
+    "Старший исследователь Отдела прикладных аномалий."
+  ]
+];
   const floors = [
     ['−1 · Администрация и безопасность','Кабинеты Бодуэна и Вермера, серверная и закрытый архив Марты Де Смет. Здесь хранят записи о людях и принимают решения об их допусках.'],
     ['−2 · Жилой блок','Каюты сотрудников, столовая, кабинет психолога. За отдельной решёткой — оружейная и спортзал «Гончих Порога». Вахта под землёй длится от трёх до шести месяцев.'],
@@ -66,17 +123,41 @@ function mountArchive(root) {
     get('#frameNo').textContent = String(index + 1).padStart(2,'0');
     glitch();
   }
+  const fileNo = i => String(i + 1).padStart(2,'0');
   function paintRecord() {
     const [name, job, unit, bio, note, image] = records[person];
-    get('#record').innerHTML = photo(image,'Служебный портрет — '+name,'face') + '<div><div class="unit">'+unit+'</div><h3>'+name+'</h3><p class="role">'+job+'</p><p>'+bio+'</p><div class="fieldnote">'+note+'</div></div>';
+    const [latin, appearance, fullJob] = publicDetails[person];
+    const n = fileNo(person);
+    get('#record').innerHTML = `<article class="dossierSheet" aria-labelledby="recordName">
+      <div class="sheetMast"><span>ФОНД SCP / ЗОНА-BE-19<br><small>ВНУТРЕННИЙ АРХИВ · ОЗНАКОМИТЕЛЬНАЯ КОПИЯ</small></span><span class="sheetNumber">ЛИСТ ${n} / 11</span></div>
+      <div class="sheetHeading"><span>ЛИЧНОЕ ДЕЛО</span><small>№ BE-19 / ${n}</small></div>
+      <div class="recordTop"><figure class="servicePhoto"><span class="paperclip" aria-hidden="true"></span>${photo(image,'Служебный портрет — '+name,'face')}<figcaption>ФОТО / ${n} <span>BE-19</span></figcaption></figure>
+      <div class="recordFields"><div class="fieldLabel">Фамилия и имя</div><h3 id="recordName">${name}</h3><span class="latinName">${latin}</span><dl><div><dt>Должность</dt><dd>${fullJob}</dd></div><div><dt>Подразделение / место службы</dt><dd>${unit}</dd></div></dl></div></div>
+      <div class="paperSection"><h4>Зона ответственности</h4><p>${bio}</p></div>
+      <div class="paperSection"><h4>Внешние приметы</h4><p>${appearance}</p></div>
+      <div class="fileRemark"><b>ДЛЯ ПЕРВОЙ СМЕНЫ</b><p>${note}</p></div>
+      <div class="sheetEnd"><span>Открытая часть личного дела<br>Сведения вне выписки не предоставляются.</span><span class="archiveStamp">ВНУТРЕННЕЕ<br>ПОЛЬЗОВАНИЕ</span></div></article>`;
+    root.querySelectorAll('[data-person]').forEach(b=>b.setAttribute('aria-current',String(Number(b.dataset.person)===person)));
+    get('#fileCount').textContent = n + ' / 11';
+    get('#prevPerson').disabled = person===0;
+    get('#nextPerson').disabled = person===records.length-1;
+    get('#indexTitle').textContent = 'Опись дел · ' + name;
+  }
+  function selectRecord(i) {
+    if (!Number.isInteger(i) || i<0 || i>=records.length) return;
+    person=i; paintRecord();
+    if(window.matchMedia('(max-width: 700px)').matches) get('#fileIndex').open=false;
+    get('.docScroll').scrollTop=0;
   }
   function render(key) {
     if (!pages[key]) return;
     if (!doc.open) opener = document.activeElement;
+    doc.classList.toggle('personnelMode',key==='people');
     heading.textContent = pages[key][0]; get('#docMark').textContent = 'BE-19 / ' + pages[key][1];
     if (key === 'people') {
-      body.innerHTML = '<label class="personSelect">Выбрать личное дело<select id="who">'+records.map((r,i)=>'<option value="'+i+'">'+r[0]+' — '+r[1]+'</option>').join('')+'</select></label><div class="record" id="record" aria-live="polite"></div>';
-      get('#who').value = String(person); paintRecord();
+      body.innerHTML = `<div class="personnelFolder"><aside class="folderIndex"><div class="folderLabel"><small>BE-19 / КАДРОВЫЙ АРХИВ</small><strong>ДЕЛО</strong><span>Персонал Зоны</span><i>11 листов · выписка</i></div><details id="fileIndex" open><summary id="indexTitle">Опись личных дел</summary><nav aria-label="Опись личных дел">${records.map((r,i)=>`<button type="button" data-person="${i}" aria-current="false"><span>${fileNo(i)}</span><span><b>${r[0]}</b><small>${r[1]}</small></span></button>`).join('')}</nav></details></aside><div class="folderContents"><div class="paperStack"><div id="record" class="recordPaper" aria-live="polite"></div></div><div class="filePager"><button id="prevPerson" data-file-step="-1">← Предыдущее</button><span id="fileCount"></span><button id="nextPerson" data-file-step="1">Следующее →</button></div></div></div>`;
+      if(window.matchMedia('(max-width: 700px)').matches) get('#fileIndex').open=false;
+      paintRecord();
     } else if (key === 'brief') {
       body.innerHTML = '<p class="lead">Вход в Зону — через два бронированных лифта под угольной шахтой близ Шарлеруа. На последней остановке в кабину иногда тянет хлоркой. Здесь давно нет работающего бассейна.</p><h3>Что здесь делает Фонд</h3><p>Фонд SCP находит и изолирует аномалии. Местный отдел Девоса работает с Порогами — дверями, за которыми пространство перестаёт подчиняться привычным правилам. Дверь извлекают из здания целиком и перевозят в Галерею на ярусе −5.</p><h3>У кого последнее слово</h3><p>Комплексом руководит директор Бодуэн. Допуски проверяет внутренняя безопасность Вермера. За научную группу отвечает доктор Девос, за полевое прикрытие — капитан Деккер.</p><p class="rule">За жёлтую линию — только по приказу Девоса. Даже если с другой стороны зовут по имени.</p>'+next(link('people','Узнать сотрудников'),link('levels','Открыть план'));
     } else if (key === 'levels') {
@@ -94,6 +175,8 @@ function mountArchive(root) {
     const b = e.target.closest('button');
     if (!b) { if (e.target === doc) { const r=doc.getBoundingClientRect(); if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) doc.close(); } return; }
     if (b.dataset.open) render(b.dataset.open);
+    else if (b.dataset.person !== undefined) selectRecord(Number(b.dataset.person));
+    else if (b.dataset.fileStep) selectRecord(person+Number(b.dataset.fileStep));
     else if (b.dataset.step) changeFrame(Number(b.dataset.step));
     else if (b === effects) {
       preferred = !preferred;
@@ -101,7 +184,7 @@ function mountArchive(root) {
       setEffects();
     } else if (b.classList.contains('close')) doc.close();
   }
-  function change(e) { if(e.target.id === 'who') {person=Number(e.target.value);paintRecord();} }
+  function change(e) {}
   function closed() { if (opener && opener.isConnected) opener.focus({preventScroll:true}); }
   root.addEventListener('click',click);root.addEventListener('change',change);doc.addEventListener('close',closed);
   preference.addEventListener('change',setEffects);
