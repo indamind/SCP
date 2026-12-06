@@ -89,6 +89,9 @@ function mountArchive(root) {
     ['mine','Шахта, внешний периметр','01','Надшахтная башня под дождём в Валлонии'],
     ['pool','Порог-04, полевой кадр','04','Пустые кафельные залы бассейна']
   ];
+  frames.push(['shaft','Подъёмная клеть, шахтный ствол','02','Стальная клеть над шахтным стволом'],['stacks','Закрытый архив, ярус −1','07','Проход между рядами архивных шкафов'],['generator','Генераторная, ярус −4','08','Обмотки генератора и сигнальные лампы']);
+  const clips = ["assets/gallery.mp4", "assets/mine.mp4", "assets/pool.mp4", "assets/shaft.mp4", "assets/stacks.mp4", "assets/generator.mp4"];
+  const extraStills = {"shaft": "assets/shaft.webp", "stacks": "assets/stacks.webp", "generator": "assets/generator.webp"};
   const pages = {brief:['Вводный инструктаж','ПАМЯТКА СМЕНЫ'],people:['Персонал Зоны','ЛИЧНЫЕ ДЕЛА'],levels:['Пять ярусов','ПЛАН ОБЪЕКТА'],objects:['Каталог Порогов','ПОЛЕВЫЕ МАТЕРИАЛЫ'],credits:['Об архиве','ВЫХОДНЫЕ ДАННЫЕ']};
   let index = 0, person = 0, timer, moving = false, opener;
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -114,10 +117,25 @@ function mountArchive(root) {
   function schedule() {
     timer = setTimeout(() => { glitch(); schedule(); }, 17500 + Math.random() * 21000);
   }
+  const video = get('#cameraVideo'), pause = get('#pauseFeed');
+  let paused = preference.matches;
+  function playFeed() {
+    pause.setAttribute('aria-label',paused?'Воспроизвести запись':'Приостановить запись');
+    pause.innerHTML=paused?'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 8 5-8 5z"/></svg>':'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10"/></svg>';
+    if(paused) video.pause(); else video.play().catch(()=>{});
+  }
+  function loadFeed() {
+    video.poster = extraStills[frames[index][0]] || art(frames[index][0]);
+    video.src = clips[index];
+    playFeed();
+  }
+  function motionChange() { paused=preference.matches;playFeed(); }
+  preference.addEventListener('change',motionChange);
+  loadFeed();
   function changeFrame(step) {
     index = (index + step + frames.length) % frames.length;
     const [name, caption, id, alt] = frames[index];
-    camera.style.backgroundImage = 'url("' + art(name) + '")';
+    loadFeed();
     camera.setAttribute('aria-label',alt);
     get('#caption').textContent = caption; get('#camId').textContent = 'CAM / ' + id;
     get('#frameNo').textContent = String(index + 1).padStart(2,'0');
@@ -138,16 +156,31 @@ function mountArchive(root) {
       <div class="fileRemark"><b>ДЛЯ ПЕРВОЙ СМЕНЫ</b><p>${note}</p></div>
       <div class="sheetEnd"><span>Открытая часть личного дела<br>Сведения вне выписки не предоставляются.</span><span class="archiveStamp">ВНУТРЕННЕЕ<br>ПОЛЬЗОВАНИЕ</span></div></article>`;
     root.querySelectorAll('[data-person]').forEach(b=>b.setAttribute('aria-current',String(Number(b.dataset.person)===person)));
-    get('#fileCount').textContent = n + ' / 11';
-    get('#prevPerson').disabled = person===0;
-    get('#nextPerson').disabled = person===records.length-1;
     get('#indexTitle').textContent = 'Опись дел · ' + name;
   }
   function selectRecord(i) {
-    if (!Number.isInteger(i) || i<0 || i>=records.length) return;
-    person=i; paintRecord();
-    if(window.matchMedia('(max-width: 700px)').matches) get('#fileIndex').open=false;
-    get('.docScroll').scrollTop=0;
+    if (!Number.isInteger(i) || i < 0 || i >= records.length) return;
+    const scroll = get('.docScroll'), position = scroll.scrollTop;
+    const index = get('#fileIndex'), changed = person !== i;
+    person = i;
+    paintRecord();
+    if (window.matchMedia('(max-width: 700px)').matches && index.open) {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        if (!index.isConnected || !index.open || person !== i || !doc.open) return;
+        index.open = false;
+        get('#indexTitle').focus({preventScroll:true});
+        scroll.scrollTop = 0;
+      };
+      const stroke = index.querySelector('[aria-current=true] path');
+      const motion = changed && stroke?.getAnimations().find(a => a.animationName === 'markFile');
+      if (motion) {
+        const fallback = setTimeout(finish, 600);
+        motion.finished.then(() => { clearTimeout(fallback); finish(); }, () => clearTimeout(fallback));
+      } else finish();
+    } else scroll.scrollTop = position;
   }
   function render(key) {
     if (!pages[key]) return;
@@ -155,7 +188,7 @@ function mountArchive(root) {
     doc.classList.toggle('personnelMode',key==='people');
     heading.textContent = pages[key][0]; get('#docMark').textContent = 'BE-19 / ' + pages[key][1];
     if (key === 'people') {
-      body.innerHTML = `<div class="personnelFolder"><aside class="folderIndex"><div class="folderLabel"><small>BE-19 / КАДРОВЫЙ АРХИВ</small><strong>ДЕЛО</strong><span>Персонал Зоны</span><i>11 листов · выписка</i></div><details id="fileIndex" open><summary id="indexTitle">Опись личных дел</summary><nav aria-label="Опись личных дел">${records.map((r,i)=>`<button type="button" data-person="${i}" aria-current="false"><span>${fileNo(i)}</span><span><b>${r[0]}</b><small>${r[1]}</small></span></button>`).join('')}</nav></details></aside><div class="folderContents"><div class="paperStack"><div id="record" class="recordPaper" aria-live="polite"></div></div><div class="filePager"><button id="prevPerson" data-file-step="-1">← Предыдущее</button><span id="fileCount"></span><button id="nextPerson" data-file-step="1">Следующее →</button></div></div></div>`;
+      body.innerHTML = `<div class="personnelFolder"><aside class="folderIndex"><div class="folderLabel"><small>ЗОНА BE-19 / ОПАП</small><strong>ДЕЛО <em>№ 19</em></strong><span>Личные дела персонала</span><i>Кадровый архив · том I</i></div><details id="fileIndex" open><summary id="indexTitle">Опись личных дел</summary><nav aria-label="Опись личных дел">${records.map((r,i)=>`<button type="button" data-person="${i}" aria-current="false"><span>${fileNo(i)}<svg class="caseCircle" aria-hidden="true" viewBox="0 0 32 26"><path pathLength="1" d="M23 4 C17 1 7 3 3.6 9.3 C.8 15 4.5 21 12 22.7 C19.5 25 28.2 20.2 29 13.6 C30.4 7.6 24.5 2.8 17.6 3.1 C14.7 3 12.2 3.7 10.7 4.4"/></svg></span><span><b>${r[0]}</b><small>${r[1]}</small></span></button>`).join('')}</nav></details></aside><div class="folderContents"><div class="paperStack"><div id="record" class="recordPaper" aria-live="polite"></div></div></div></div>`;
       if(window.matchMedia('(max-width: 700px)').matches) get('#fileIndex').open=false;
       paintRecord();
     } else if (key === 'brief') {
@@ -174,9 +207,9 @@ function mountArchive(root) {
   function click(e) {
     const b = e.target.closest('button');
     if (!b) { if (e.target === doc) { const r=doc.getBoundingClientRect(); if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) doc.close(); } return; }
-    if (b.dataset.open) render(b.dataset.open);
+    if (b === pause) {paused=!paused;playFeed();}
+    else if (b.dataset.open) render(b.dataset.open);
     else if (b.dataset.person !== undefined) selectRecord(Number(b.dataset.person));
-    else if (b.dataset.fileStep) selectRecord(person+Number(b.dataset.fileStep));
     else if (b.dataset.step) changeFrame(Number(b.dataset.step));
     else if (b === effects) {
       preferred = !preferred;
@@ -190,7 +223,7 @@ function mountArchive(root) {
   preference.addEventListener('change',setEffects);
   setEffects();schedule();
   return () => {
-    clearTimeout(timer); preference.removeEventListener('change',setEffects);root.removeEventListener('click',click);
+    video.pause();preference.removeEventListener('change',motionChange);clearTimeout(timer); preference.removeEventListener('change',setEffects);root.removeEventListener('click',click);
     root.removeEventListener('change',change);doc.removeEventListener('close',closed);
   };
 }
