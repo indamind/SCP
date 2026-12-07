@@ -88,3 +88,71 @@
 @media(max-width:700px){.liftView .roomSelect,.liftView .shotSelect{gap:3px;padding:3px}.be19 .roomSelect button,.be19 .shotSelect button{font-size:10px;min-height:44px;padding:4px}.be19 .paperCaption{min-height:53px}.liftInfo p{font-size:14px}.liftView .shotSelect{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 @media(max-width:700px){.be19 .paperCaption{min-height:60px}.liftView .shotSelect{grid-template-columns:repeat(4,minmax(0,1fr))}.be19 .shotSelect button{font-size:10px;text-align:center;padding:3px 2px}}
+
+/* Camera overlay: fixed geometry, recording status and elapsed playback. */
+.be19 .plate .rec{color:#ff8069;text-shadow:0 0 7px #c94232a0;pointer-events:none;z-index:3}
+.be19 .plate .rec i{flex:none;background:#ff5845;box-shadow:0 0 6px #f34f3c90}
+.be19 .plate[data-recording="true"] .rec i{animation:be19RecBlink 1.6s steps(1,end) infinite}
+.be19 .plate[data-recording="false"] .rec i{background:#78635a;box-shadow:none;animation:none}
+@keyframes be19RecBlink{0%,100%{opacity:1}55%{opacity:.22}}
+.be19 .plate .timecode{position:absolute;right:5%;bottom:6%;left:auto;z-index:3;pointer-events:none;background:#161612b8;color:#eee6d4;padding:3px 6px;font:11px/1.4 var(--mono);letter-spacing:.11em;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:8ch;text-align:right}
+@media(prefers-reduced-motion:reduce){.be19 .plate[data-recording="true"] .rec i{animation:none}}
+
+/* BE-19 / employee induction: stamped paper protocol, isolated to briefMode. */
+.be19 dialog.briefMode{width:min(920px,96vw);max-height:94dvh;background:#22211c url('assets/grain.png');border:1px solid #6f6655;box-shadow:0 20px 80px #000c}
+.briefMode .docHead{background:#171815;border-bottom:3px solid #863b2b}
+.briefMode .docScroll{padding:clamp(12px,2.4vw,25px);scrollbar-color:#88735b #2b2822;scrollbar-gutter:stable}
+.briefMode .docScroll>h2{font-size:clamp(24px,3vw,36px);margin:0 0 15px;letter-spacing:.025em}
+.briefForm{position:relative;isolation:isolate;color:#342b21;background:#dfcdb1 url('assets/dossier-paper.webp') center/100% 100%;padding:clamp(16px,3.2vw,34px);box-shadow:0 4px 15px #0008;overflow:hidden}
+.briefForm:before{content:'';position:absolute;inset:5px;border:1px solid #775d424f;pointer-events:none;z-index:-1}
+.briefForm .briefMast{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:3px double #6f5945;position:relative}
+.briefForm .briefEmblem{width:53px;height:53px;flex:none;color:#3e352b;opacity:.86}
+.briefForm .briefMastText{flex:1;min-width:0}
+.briefForm .briefMastText strong{display:block;font:700 clamp(20px,3vw,31px)/1.06 var(--display);letter-spacing:.025em;color:#31281f}
+.briefForm .briefMastText small,.briefForm .briefMeta,.briefForm .briefTag{font:10px/1.5 var(--mono);letter-spacing:.055em;color:#574635}
+.briefForm .briefSeal{align-self:center;flex:none;transform:rotate(-7deg);border:3px double #913f31;padding:6px 9px;color:#913f31;font:700 12px/1.1 var(--mono);letter-spacing:.055em;text-align:center;mask-image:url('assets/ink.png')}
+.briefForm .briefMeta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;padding:8px 0;border-bottom:1px solid #735b414d}
+.briefForm .briefIntro{font:italic 17px/1.48 Georgia,serif;color:#3d3024;margin:16px 0 18px}
+.briefForm .briefSection{display:grid;grid-template-columns:37px minmax(0,1fr);gap:10px;padding:13px 0;border-top:1px solid #775c4155}
+.briefForm .briefNum{font:700 30px/.95 var(--display);color:#893e30;border-right:1px solid #795c435c;padding-right:6px}
+.briefForm .briefSection h3{margin:0 0 7px;font:700 23px/1.12 var(--display);color:#30261c;text-transform:uppercase;letter-spacing:.015em}
+.briefMode .briefForm p,.briefMode .briefForm li{color:#3b3025;font-size:15px;line-height:1.55}
+.briefMode .briefForm .briefIntro{font:italic 17px/1.48 Georgia,serif}
+.briefForm .briefChain{margin:4px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.briefForm .briefChain div{display:grid;grid-template-columns:minmax(112px,.38fr) minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px dotted #755c424f}
+.briefForm .briefChain dt{font:700 14px/1.4 Georgia,serif;color:#3a2b20}.briefForm .briefChain dd{margin:0;font:14px/1.48 Arial,sans-serif;color:#44372b;overflow-wrap:anywhere}
+.briefForm .briefWarning{margin:13px 0 17px;padding:13px 15px 14px 21px;border:1px solid #754330;background:linear-gradient(90deg,#813c2e 0 6px,transparent 6px),#aa735d25;position:relative}
+.briefForm .briefWarning:before{content:'';display:block;height:7px;margin:0 0 9px;background:repeating-linear-gradient(130deg,#843e2b 0 6px,transparent 6px 12px);opacity:.73}
+.briefForm .briefWarning strong{font:700 19px/1.2 var(--display);color:#763426;letter-spacing:.05em}
+.briefMode .briefForm .briefWarning p{font:italic 18px/1.4 Georgia,serif;color:#3a261c;margin:5px 0 0}
+.briefReceipt{margin:20px -4px 0;padding:16px 4px 0;border-top:2px dashed #7b5f46;position:relative}
+.briefReceipt:before,.briefReceipt:after{content:'';position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:#27251f}.briefReceipt:before{left:calc(-1 * clamp(16px,3.2vw,34px) + 1px)}.briefReceipt:after{right:calc(-1 * clamp(16px,3.2vw,34px) + 1px)}
+.briefReceipt .briefReceiptTitle{margin:0 0 10px;color:#33281f;font:700 24px/1.1 var(--display);text-transform:uppercase}
+.briefReceiptGrid{display:grid;grid-template-columns:minmax(0,1fr) 155px;gap:19px;align-items:center}
+.briefReceipt .briefReceiptCopy{min-width:0}.briefReceipt .briefDeclaration{font:italic 16px/1.5 Georgia,serif!important;color:#392e23!important}
+.briefReceipt .briefStatus{display:block;border-bottom:1px solid #735b4180;margin:13px 0 0;padding-bottom:6px;font:700 11px/1.5 var(--mono);letter-spacing:.035em;color:#7c3629;overflow-wrap:anywhere}
+.briefReceipt .briefDate{display:block;margin-top:5px;font:10px/1.4 var(--mono);color:#594737;min-height:14px}
+.be19 .briefPrint{position:relative;display:grid;justify-items:center;align-content:center;min-height:156px;width:100%;padding:6px;border:1px solid #7e6044;background:#bd9d7820;color:#583b2d;box-shadow:inset 0 0 13px #73513219;transition:background .16s;overflow:hidden}
+.be19 .briefPrint:hover:not(:disabled){background:#b88a5e46}.be19 .briefPrint:active:not(:disabled){box-shadow:inset 0 0 17px #5d392c46}.be19 .briefPrint:focus-visible{outline-color:#913f31}
+.briefPrint .briefPrintFrame{width:91px;height:107px;display:grid;place-items:center;position:relative;border:1px dashed #79563d91;background:#d6bd9422}
+.briefPrint .briefPrintFrame:before{content:'×';font:24px/1 var(--mono);color:#8e6e52;position:absolute;inset:0;display:grid;place-items:center}
+.briefPrint img{display:block;width:87px;height:104px;object-fit:contain;opacity:0;mix-blend-mode:multiply;transform:rotate(-12deg);position:relative}
+.briefPrint .briefPrintLabel{font:700 10px/1.35 var(--mono);text-transform:uppercase;margin-top:7px;letter-spacing:.045em}
+.briefReceipt[data-signed=true] .briefPrint{cursor:default;border-color:#873d30}.briefReceipt[data-signed=true] .briefPrint img{opacity:.94}.briefReceipt[data-signed=true] .briefPrintFrame:before{content:none}
+.briefReceipt[data-signed=true] .briefStatus{color:#6e3126}.briefReceipt.printFresh img{animation:briefImprint .36s ease-out both}@keyframes briefImprint{0%{opacity:0;transform:rotate(-12deg) scale(1.13)}100%{opacity:.94;transform:rotate(-12deg) scale(1)}}
+.briefMode .docNav{margin:14px 0 0;gap:8px}.briefMode .docNav button{background:#22231e;color:#d9cebb;border-color:#776c57!important}.briefMode .docNav button:hover{background:#41372d}
+@media(max-width:600px){.briefMode .docScroll{padding:10px;scrollbar-gutter:auto}.briefForm{padding:16px}.briefForm .briefMast{gap:9px;flex-wrap:wrap}.briefForm .briefEmblem{width:41px;height:41px}.briefForm .briefSeal{font-size:10px;padding:4px 6px}.briefForm .briefSection{grid-template-columns:26px minmax(0,1fr);gap:8px}.briefForm .briefNum{font-size:24px}.briefForm .briefSection h3{font-size:20px}.briefForm .briefChain div{grid-template-columns:1fr;gap:2px}.briefReceiptGrid{grid-template-columns:1fr;gap:12px}.be19 .briefPrint{width:100%;min-height:142px}.briefMode .docNav button{flex:1 1 130px;padding:5px 8px!important}.briefForm .briefWarning{padding:11px 10px 12px 15px}}
+@media(prefers-reduced-motion:reduce){.briefReceipt.printFresh img{animation:none}.be19 .briefPrint{transition:none}}
+.be19 dialog.thresholdMode{width:min(1000px,96vw);background-color:#1b1d1a}.thresholdMode .docScroll{padding:clamp(16px,3vw,32px)}
+.thresholdMode .catalogLead{max-width:73ch;color:#c5c2b5;font:15px/1.55 Georgia,serif}.thresholdMode .rackTitle{display:flex;align-items:center;gap:12px;margin:20px 0 12px}.rackTitle:after{content:'';height:5px;flex:1;border-block:1px solid #635f50}
+.doorRack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.thresholdMode .bay{border:1px solid #58594e;background:#141613;align-self:start;box-shadow:inset 0 1px #7e7b6d}.thresholdMode .bay summary{position:relative;display:block;list-style:none;padding:0}.bay summary::-webkit-details-marker{display:none}.bay img{width:100%;display:block;aspect-ratio:1.95;object-fit:cover;border-bottom:3px solid #353730}
+.bay .inventory{position:absolute;top:8px;left:8px;background:#191b17ed;color:#f2ead9;padding:3px 8px;font:11px var(--mono);border-left:3px solid #bb6248}.bay .doorLine{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 13px;background:linear-gradient(110deg,#32352f,#22251f);color:#e0ddcf}.doorLine b{font:700 21px/1.12 var(--display)}.doorLine i{font:18px var(--mono);color:#e2926c}.bay[open] .doorLine i{transform:rotate(45deg)}.bay summary:hover .doorLine{background:#393a33}.thresholdMode .bay p{padding:12px 14px;margin:0;color:#cec9bd;font-size:14px;line-height:1.5}.bay .classMark{position:absolute;right:9px;top:10px;color:#e1d1ba;background:#181915e8;padding:2px 7px;font:10px var(--mono);text-transform:uppercase}
+.kitShelf{display:flow-root;background:#232621;border-block:1px solid #676656;padding:12px 16px 17px}.kitShelf h4:first-of-type{margin-top:4px}
+@media(max-width:700px){.liftShot{aspect-ratio:1.75}.doorRack{grid-template-columns:1fr}.bay img{aspect-ratio:2.25}.kitShelf .objectPlate{width:32%}}
+
+.thresholdMode .bay img{aspect-ratio:3/2}
+.thresholdMode .bay summary{cursor:pointer}
+.thresholdMode .bay summary:focus-visible{outline:2px solid #e2926c;outline-offset:3px}
+.bay .extractTab{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;color:#e3c9aa;font:11px var(--mono)}
+
+.foot .authorLink{color:inherit;text-decoration:none}.foot .authorLink:hover,.foot .authorLink:focus-visible{text-decoration:underline}
