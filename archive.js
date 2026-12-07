@@ -18,7 +18,8 @@ function mountArchive(root) {
     ['Софи Дюваль','Штатный психолог','Психологическая служба / ярус −2','Проводит аттестацию сотрудников на психическую устойчивость. Кабинет находится в жилом блоке, в нескольких дверях от повседневной жизни смены.','В коридоре остаётся запах ванили и табака.','id-7'],
     ['Виктор Петерс','Начальник конвоя','Блок D / ярус −4','Отвечает за содержание и сопровождение персонала класса D. Пропуск через шлюз этого блока проходит через его смену.','Чёрная форма охраны, короткая стрижка, сломанный нос.','id-8'],
     ['Нико · D-4091','Персонал класса D','Блок D / ярус −4','В документах его имя заменяет номер D-4091. Сотрудники класса D выходят на испытания под конвоем и живут отдельно от остальных.','Узнать его можно по татуировкам над воротом оранжевой робы.','id-9'],
-    ['Астрид Кляйн','Старший исследователь','Прикладные аномалии / ярус −3','Работает в соседнем с ОПАП научном секторе. Её отдел изучает практическое применение аномалий. В лабораториях у двух отделов разные руководители.','Идеально выглаженный халат и папка документов под рукой.','id-10']
+    ['Астрид Кляйн','Старший исследователь','Прикладные аномалии / ярус −3','Работает в соседнем с ОПАП научном секторе. Её отдел изучает практическое применение аномалий. В лабораториях у двух отделов разные руководители.','Идеально выглаженный халат и папка документов под рукой.','id-10'],
+    ["Кассиан Делькур", "Главный смотритель спецфонда", "Спецхранилище «Коллекция» / ярус −3", "Принимает, идентифицирует, каталогизирует, консервирует и изолирует физические аномальные объекты. Контролирует контейнеры, условия хранения и передачу находок лабораториям; вправе приостановить выдачу при нарушении протокола.", "Не вскрывайте опечатанный контейнер без разрешения смотрителя.", "id-11"]
   ];
   const publicDetails = [
   [
@@ -75,12 +76,13 @@ function mountArchive(root) {
     "Astrid Klein",
     "Светлые волосы, собранные в пучок, матовая помада. Выглаженный белый халат, папка документов.",
     "Старший исследователь Отдела прикладных аномалий."
-  ]
+  ],
+  ["Cassian Delcourt · «Коллекционер»", "35 лет, 189 см. Пепельно-светлые растрёпанные волосы, правый глаз серо-голубой, левый тёмно-карий. Янтарные очки, серьги, татуировка на шее, бордовая рубашка, чёрный жилет и кожаная портупея.", "Главный смотритель хранилища аномальных объектов. Допуск 3, персональная санкция на спецфонд."]
 ];
   const floors = [
     ['−1 · Администрация и безопасность','Кабинеты Бодуэна и Вермера, серверная и закрытый архив Марты Де Смет. Здесь хранят записи о людях и принимают решения об их допусках.'],
     ['−2 · Жилой блок','Каюты сотрудников, столовая, кабинет психолога. За отдельной решёткой — оружейная и спортзал «Гончих Порога». Вахта под землёй длится от трёх до шести месяцев.'],
-    ['−3 · Наука и медицина','Лаборатории Астрид Кляйн, кабинет Девоса и медицинское крыло Клер Ванденберг. Визит в лабораторию и визит в медблок могут уместиться в одну смену.'],
+    ['−3 · Наука и медицина','Лаборатории Астрид Кляйн, кабинет Девоса и медицинское крыло Клер Ванденберг. В изолированном крыле — спецхранилище «Коллекция», которым заведует Кассиан Делькур.'],
     ['−4 · Блок D и техзона','Камеры персонала класса D соседствуют со шлюзами дезинфекции и генераторной Якорей реальности. Гул оборудования слышен через бетон.'],
     ['−5 · Галерея','Сто метров армированного бетона. В нишах — двери из разных концов Европы, каждая со своим куском стены, электромагнитным засовом и датчиками. Вдоль ниш по полу идёт жёлтая линия.']
   ];
@@ -90,8 +92,9 @@ function mountArchive(root) {
     ['pool','Порог-04, полевой кадр','04','Пустые кафельные залы бассейна']
   ];
   frames.push(['shaft','Подъёмная клеть, шахтный ствол','02','Стальная клеть над шахтным стволом'],['stacks','Закрытый архив, ярус −1','07','Проход между рядами архивных шкафов'],['generator','Генераторная, ярус −4','08','Обмотки генератора и сигнальные лампы']);
-  const clips = ["assets/gallery.mp4", "assets/mine.mp4", "assets/pool.mp4", "assets/shaft.mp4", "assets/stacks.mp4", "assets/generator.mp4"];
-  const extraStills = {"shaft": "assets/shaft.webp", "stacks": "assets/stacks.webp", "generator": "assets/generator.webp"};
+  frames.push(['collection-hall','Коллекция · основной зал, −3','09','Ряды изолированных ячеек спецхранилища'],['collection-quarantine','Коллекция · карантинный шлюз, −3','10','Приёмный шлюз с защищённым рабочим столом']);
+  const clips = ["assets/gallery.mp4", "assets/mine.mp4", "assets/pool.mp4", "assets/shaft.mp4", "assets/stacks.mp4", "assets/generator.mp4", "assets/collection-hall.mp4", "assets/collection-quarantine.mp4"];
+  const extraStills = {"shaft": "assets/shaft.webp", "stacks": "assets/stacks.webp", "generator": "assets/generator.webp", "collection-hall": "assets/collection-hall.webp", "collection-quarantine": "assets/collection-quarantine.webp"};
   const pages = {brief:['Вводный инструктаж','ПАМЯТКА СМЕНЫ'],people:['Персонал Зоны','ЛИЧНЫЕ ДЕЛА'],levels:['Пять ярусов','ПЛАН ОБЪЕКТА'],objects:['Каталог Порогов','ПОЛЕВЫЕ МАТЕРИАЛЫ'],credits:['Об архиве','ВЫХОДНЫЕ ДАННЫЕ']};
   let index = 0, person = 0, timer, moving = false, opener;
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -131,6 +134,7 @@ function mountArchive(root) {
   }
   function motionChange() { paused=preference.matches;playFeed(); }
   preference.addEventListener('change',motionChange);
+  get('#frameTotal').textContent=String(frames.length).padStart(2,'0');
   loadFeed();
   function changeFrame(step) {
     index = (index + step + frames.length) % frames.length;
@@ -142,21 +146,30 @@ function mountArchive(root) {
     glitch();
   }
   const fileNo = i => String(i + 1).padStart(2,'0');
-  function paintRecord() {
-    const [name, job, unit, bio, note, image] = records[person];
-    const [latin, appearance, fullJob] = publicDetails[person];
-    const n = fileNo(person);
-    get('#record').innerHTML = `<article class="dossierSheet" aria-labelledby="recordName">
-      <div class="sheetMast"><span>ФОНД SCP / ЗОНА-BE-19<br><small>ВНУТРЕННИЙ АРХИВ · ОЗНАКОМИТЕЛЬНАЯ КОПИЯ</small></span><span class="sheetNumber">ЛИСТ ${n} / 11</span></div>
+  function dossierMarkup(i) {
+    const [name, job, unit, bio, note, image] = records[i];
+    const [latin, appearance, fullJob] = publicDetails[i];
+    const n = fileNo(i);
+    return `<article class="dossierSheet" data-sheet="${i}" aria-labelledby="recordName-${i}" aria-hidden="true" inert>
+      <div class="sheetMast"><span>ФОНД SCP / ЗОНА-BE-19<br><small>ВНУТРЕННИЙ АРХИВ · ОЗНАКОМИТЕЛЬНАЯ КОПИЯ</small></span><span class="sheetNumber">ЛИСТ ${n} / ${records.length}</span></div>
       <div class="sheetHeading"><span>ЛИЧНОЕ ДЕЛО</span><small>№ BE-19 / ${n}</small></div>
       <div class="recordTop"><figure class="servicePhoto"><span class="paperclip" aria-hidden="true"></span>${photo(image,'Служебный портрет — '+name,'face')}<figcaption>ФОТО / ${n} <span>BE-19</span></figcaption></figure>
-      <div class="recordFields"><div class="fieldLabel">Фамилия и имя</div><h3 id="recordName">${name}</h3><span class="latinName">${latin}</span><dl><div><dt>Должность</dt><dd>${fullJob}</dd></div><div><dt>Подразделение / место службы</dt><dd>${unit}</dd></div></dl></div></div>
+      <div class="recordFields"><div class="fieldLabel">Фамилия и имя</div><h3 id="recordName-${i}">${name}</h3><span class="latinName">${latin}</span><dl><div><dt>Должность</dt><dd>${fullJob}</dd></div><div><dt>Подразделение / место службы</dt><dd>${unit}</dd></div></dl></div></div>
       <div class="paperSection"><h4>Зона ответственности</h4><p>${bio}</p></div>
       <div class="paperSection"><h4>Внешние приметы</h4><p>${appearance}</p></div>
       <div class="fileRemark"><b>ДЛЯ ПЕРВОЙ СМЕНЫ</b><p>${note}</p></div>
       <div class="sheetEnd"><span>Открытая часть личного дела<br>Сведения вне выписки не предоставляются.</span><span class="archiveStamp">ВНУТРЕННЕЕ<br>ПОЛЬЗОВАНИЕ</span></div></article>`;
+  }
+  function paintRecord() {
+    const name=records[person][0], n=fileNo(person), record=get('#record');
+    if (!record.firstElementChild) record.innerHTML=records.map((_,i)=>dossierMarkup(i)).join('');
+    record.querySelectorAll('[data-sheet]').forEach(sheet=>{
+      const active=Number(sheet.dataset.sheet)===person;
+      sheet.setAttribute('aria-hidden',String(!active)); sheet.inert=!active;
+    });
     root.querySelectorAll('[data-person]').forEach(b=>b.setAttribute('aria-current',String(Number(b.dataset.person)===person)));
-    get('#indexTitle').textContent = 'Опись дел · ' + name;
+    get('#indexTitle').textContent = 'Внутренняя опись';
+    get('#fileIndex').style.setProperty('--file-count', '"'+records.length+' л."');
   }
   function selectRecord(i) {
     if (!Number.isInteger(i) || i < 0 || i >= records.length) return;
@@ -184,16 +197,30 @@ function mountArchive(root) {
   }
   const sectorPhotos = ["assets/stacks.webp", "assets/barracks.webp", "assets/medical.webp", "assets/generator.webp", "assets/gallery.avif"];
   const sectorNames = ['Закрытый архив','Жилые каюты','Медицинское крыло','Генераторная','Галерея'];
-  function chooseFloor(i) {
-    const [label, description] = floors[i];
+  const collectionShots = [
+    ['assets/collection-entry.webp','Вход · контролируемый доступ'],
+    ['assets/collection-hall.webp','Основной зал · индивидуальные ячейки'],
+    ['assets/collection-quarantine.webp','Приёмный карантинный шлюз'],
+    ['assets/collection-office.webp','Кабинет смотрителя']
+  ];
+  const collectionDescription = 'Изолированное крыло научного сектора. Смотритель Кассиан Делькур принимает, идентифицирует, каталогизирует, консервирует, изолирует и выдаёт физические аномальные объекты. Контролирует пломбы, условия хранения и перемещения; может приостановить выдачу при нарушении протокола. Доступ — по специальному разрешению.';
+  let floor = 0, room = 0, shot = 0;
+  function paintFloor() {
+    const [label, description] = floors[floor];
     const [number, title] = label.split(' · ');
-    body.querySelectorAll('.liftKey').forEach((key,n)=>key.setAttribute('aria-pressed',String(n===i)));
-    const img=get('.liftShot img');
-    img.src=sectorPhotos[i]; img.alt=sectorNames[i];
-    get('.liftShot figcaption').textContent=sectorNames[i];
-    get('.liftInfo h3').textContent=number+' / '+title;
-    get('.liftInfo p').textContent=description;
+    const collection = floor === 2 && room === 1;
+    body.querySelectorAll('.liftKey').forEach((key,n)=>key.setAttribute('aria-pressed',String(n===floor)));
+    const [src,caption] = collection ? collectionShots[shot] : [sectorPhotos[floor],sectorNames[floor]];
+    const img=get('.liftShot img'); img.src=src; img.alt=caption;
+    get('.liftShot figcaption').textContent=caption;
+    get('.liftInfo .liftCopy h3').textContent=number+' / '+(collection?'Коллекция':title);
+    get('.liftInfo .liftCopy p').textContent=collection?collectionDescription:description;
+    get('.roomSelect').style.visibility=floor===2?'visible':'hidden'; get('.roomSelect').inert=floor!==2;
+    get('.shotSelect').style.visibility=collection?'visible':'hidden'; get('.shotSelect').inert=!collection;
+    body.querySelectorAll('[data-room]').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===room)));
+    body.querySelectorAll('[data-shot]').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===shot)));
   }
+  function chooseFloor(i) { if(!floors[i])return; floor=i; room=0; shot=0; paintFloor(); }
   function render(key) {
     if (!pages[key]) return;
     if (!doc.open) opener = document.activeElement;
@@ -201,13 +228,13 @@ function mountArchive(root) {
     doc.classList.toggle('personnelMode',key==='people');
     heading.textContent = pages[key][0]; get('#docMark').textContent = 'BE-19 / ' + pages[key][1];
     if (key === 'people') {
-      body.innerHTML = `<div class="personnelFolder"><aside class="folderIndex"><div class="folderLabel"><small>ЗОНА BE-19 / ОПАП</small><strong>ДЕЛО <em>№ 19</em></strong><span>Личные дела персонала</span><i>Кадровый архив · том I</i></div><details id="fileIndex" open><summary id="indexTitle">Опись личных дел</summary><nav aria-label="Опись личных дел">${records.map((r,i)=>`<button type="button" data-person="${i}" aria-current="false"><span>${fileNo(i)}<svg class="caseCircle" aria-hidden="true" viewBox="0 0 32 26"><path pathLength="1" d="M23 4 C17 1 7 3 3.6 9.3 C.8 15 4.5 21 12 22.7 C19.5 25 28.2 20.2 29 13.6 C30.4 7.6 24.5 2.8 17.6 3.1 C14.7 3 12.2 3.7 10.7 4.4"/></svg></span><span><b>${r[0]}</b><small>${r[1]}</small></span></button>`).join('')}</nav></details></aside><div class="folderContents"><div class="paperStack"><div id="record" class="recordPaper" aria-live="polite"></div></div></div></div>`;
+      body.innerHTML = `<div class="personnelFolder"><aside class="folderIndex"><div class="folderLabel"><small>ЗОНА BE-19 / ОПАП</small><strong>ДЕЛО <em>№ 19</em></strong><span>Личные дела персонала</span><i>Кадровый архив · том I</i></div><details id="fileIndex" data-count="${records.length}" open><summary id="indexTitle">Опись личных дел</summary><nav aria-label="Опись личных дел">${records.map((r,i)=>`<button type="button" data-person="${i}" aria-current="false"><span>${fileNo(i)}<svg class="caseCircle" aria-hidden="true" viewBox="0 0 32 26"><path pathLength="1" d="M23 4 C17 1 7 3 3.6 9.3 C.8 15 4.5 21 12 22.7 C19.5 25 28.2 20.2 29 13.6 C30.4 7.6 24.5 2.8 17.6 3.1 C14.7 3 12.2 3.7 10.7 4.4"/></svg></span><span><b>${r[0]}</b><small>${r[1]}</small></span></button>`).join('')}</nav></details></aside><div class="folderContents"><div class="paperStack"><div id="record" class="recordPaper"></div></div></div></div>`;
       if(window.matchMedia('(max-width: 700px)').matches) get('#fileIndex').open=false;
       paintRecord();
     } else if (key === 'brief') {
-      body.innerHTML = '<p class="lead">Вход в Зону — через два бронированных лифта под угольной шахтой близ Шарлеруа. На последней остановке в кабину иногда тянет хлоркой. Здесь давно нет работающего бассейна.</p><h3>Что здесь делает Фонд</h3><p>Фонд SCP находит и изолирует аномалии. Местный отдел Девоса работает с Порогами — дверями, за которыми пространство перестаёт подчиняться привычным правилам. Дверь извлекают из здания целиком и перевозят в Галерею на ярусе −5.</p><h3>У кого последнее слово</h3><p>Комплексом руководит директор Бодуэн. Допуски проверяет внутренняя безопасность Вермера. За научную группу отвечает доктор Девос, за полевое прикрытие — капитан Деккер.</p><p class="rule">За жёлтую линию — только по приказу Девоса. Даже если с другой стороны зовут по имени.</p>'+next(link('people','Узнать сотрудников'),link('levels','Открыть план'));
+      body.innerHTML = '<p class="lead">Вход в Зону — через два бронированных лифта под угольной шахтой близ Шарлеруа. На последней остановке в кабину иногда тянет хлоркой. Здесь давно нет работающего бассейна.</p><h3>Что здесь делает Фонд</h3><p>Фонд SCP находит и изолирует аномалии. Местный отдел Девоса работает с Порогами — дверями, за которыми пространство перестаёт подчиняться привычным правилам. Дверь извлекают из здания целиком и перевозят в Галерею на ярусе −5.</p><h3>У кого последнее слово</h3><p>Комплексом руководит директор Бодуэн. Допуски проверяет внутренняя безопасность Вермера. За научную группу отвечает доктор Девос, за полевое прикрытие — капитан Деккер. За приём, первичную идентификацию, каталогизацию, консервацию, изоляцию и выдачу физических аномальных объектов отвечает главный смотритель Кассиан Делькур (−3). Он контролирует пломбы, контейнеры и перемещения между секторами и вправе остановить выдачу при нарушении протокола. Закрытые документы остаются в архиве Марты Де Смет (−1), Пороги — под контролем Девоса (−5).</p><p class="rule">За жёлтую линию — только по приказу Девоса. Даже если с другой стороны зовут по имени.</p>'+next(link('people','Узнать сотрудников'),link('levels','Открыть план'));
     } else if (key === 'levels') {
-      body.innerHTML = `<div class="liftConsole"><div class="liftRail">ПУЛЬТ ШАХТНОГО ЛИФТА</div><div class="liftGrid"><nav class="liftKeys" aria-label="Выбор яруса">${floors.map(([label],i)=>{const [number,title]=label.split(' · ');return '<button class="liftKey" data-floor="'+i+'" aria-label="Ярус '+number+'. '+title+'" aria-controls="lift-sector"><b>'+number+'</b><span>'+title+'</span></button>'}).join('')}</nav><section id="lift-sector" class="liftView"><figure class="liftShot"><img alt=""><figcaption></figcaption></figure><div class="liftInfo" aria-live="polite"><h3></h3><p></p></div></section></div></div><p class="liftAccess">Два бронированных лифта соединяют поверхность с комплексом. Доступ к каждому сектору проверяют по бейджу и биометрии.</p>`;
+      body.innerHTML = `<div class="liftConsole"><div class="liftRail">ПУЛЬТ ШАХТНОГО ЛИФТА</div><div class="liftGrid"><nav class="liftKeys" aria-label="Выбор яруса">${floors.map(([label],i)=>{const [number,title]=label.split(' · ');return '<button class="liftKey" data-floor="'+i+'" aria-label="Ярус '+number+'. '+title+'" aria-controls="lift-sector"><b>'+number+'</b><span>'+title+'</span></button>'}).join('')}</nav><section id="lift-sector" class="liftView"><figure class="liftShot"><img alt=""><figcaption></figcaption></figure><div class="roomSelect" role="group" aria-label="Помещения яруса −3"><button data-room="0">Медицинское крыло</button><button data-room="1">Коллекция</button></div><div class="shotSelect" role="group" aria-label="Кадры Коллекции"><button data-shot="0">01 Вход</button><button data-shot="1">02 Зал</button><button data-shot="2">03 Шлюз</button><button data-shot="3">04 Кабинет</button></div><div class="liftInfo"><div class="liftCopy" aria-live="polite"><h3></h3><p></p></div>${[...floors.map(([l,d])=>[l.replace(' · ',' / '),d]),['−3 / Коллекция',collectionDescription]].map(([l,d])=>`<div class="liftCopy liftMeasure" aria-hidden="true" inert><h3>${l}</h3><p>${d}</p></div>`).join('')}</div></section></div></div><p class="liftAccess">Два бронированных лифта соединяют поверхность с комплексом. Доступ к каждому сектору проверяют по бейджу и биометрии.</p>`;
       chooseFloor(0);
     } else if (key === 'objects') {
       body.innerHTML = photo('pool','Кафельный зал за голубой дверью из Остенде','locationPlate')+'<p class="lead">Порог сохраняет вид двери из здания, где его нашли. Поэтому в одной бетонной стене могут соседствовать больничная створка, судовой люк и латунные двери лифта.</p><h3>Опись дверей</h3>'+field('Порог-04 · Бассейн без неба','Облупленная голубая дверь из заброшенного санатория в Остенде. За ней видны кафель и стоячая вода. В материалах описи указан класс Евклид.')+field('Порог-09 · Лифт в 1974-й','Латунные створки лифта из брюссельского отеля. На первом полевом кадре — бордовый ковёр гостиничного коридора. Класс Евклид.')+field('Порог-14 · Лишний угол','Стальная дверь из подвала клиники в Генте. На карточке отмечена визуальная когнитивная угроза. Класс Кетер.')+field('Порог-17 · Скотобойня под пеплом','Ржавая дверь холодильной камеры. В описи упомянут индустриальный пейзаж за порогом. Класс Кетер.')+'<h3>Оборудование смены</h3>'+photo('anchor','Полевая зарисовка Якоря реальности','objectPlate')+'<h4>Якорь реальности Скрэнтона</h4><p>ЯРС стабилизирует пространство рядом с аномалией. Полевые группы перевозят прибор отдельно от двери. Уровень Юма на датчиках показывает, насколько местная реальность отклоняется от обычной.</p><h4>Скрининговые линзы</h4><p>Защитные линзы используют при работе с визуальными когнитивными угрозами. У Девоса их легко узнать по узким красным стёклам.</p>';
@@ -221,6 +248,8 @@ function mountArchive(root) {
   function click(e) {
     const b = e.target.closest('button');
     if (b && b.dataset.floor !== undefined) {chooseFloor(Number(b.dataset.floor));return;}
+    if (b && b.dataset.room !== undefined && floor===2) {room=Number(b.dataset.room);shot=0;paintFloor();return;}
+    if (b && b.dataset.shot !== undefined && floor===2 && room===1) {shot=Number(b.dataset.shot);paintFloor();return;}
     if (!b) { if (e.target === doc) { const r=doc.getBoundingClientRect(); if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) doc.close(); } return; }
     if (b === pause) {paused=!paused;playFeed();}
     else if (b.dataset.open) render(b.dataset.open);
