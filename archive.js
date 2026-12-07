@@ -182,9 +182,22 @@ function mountArchive(root) {
       } else finish();
     } else scroll.scrollTop = position;
   }
+  const sectorPhotos = ["assets/stacks.webp", "assets/barracks.webp", "assets/medical.webp", "assets/generator.webp", "assets/gallery.avif"];
+  const sectorNames = ['Закрытый архив','Жилые каюты','Медицинское крыло','Генераторная','Галерея'];
+  function chooseFloor(i) {
+    const [label, description] = floors[i];
+    const [number, title] = label.split(' · ');
+    body.querySelectorAll('.liftKey').forEach((key,n)=>key.setAttribute('aria-pressed',String(n===i)));
+    const img=get('.liftShot img');
+    img.src=sectorPhotos[i]; img.alt=sectorNames[i];
+    get('.liftShot figcaption').textContent=sectorNames[i];
+    get('.liftInfo h3').textContent=number+' / '+title;
+    get('.liftInfo p').textContent=description;
+  }
   function render(key) {
     if (!pages[key]) return;
     if (!doc.open) opener = document.activeElement;
+    doc.classList.toggle('liftMode',key==='levels');
     doc.classList.toggle('personnelMode',key==='people');
     heading.textContent = pages[key][0]; get('#docMark').textContent = 'BE-19 / ' + pages[key][1];
     if (key === 'people') {
@@ -194,7 +207,8 @@ function mountArchive(root) {
     } else if (key === 'brief') {
       body.innerHTML = '<p class="lead">Вход в Зону — через два бронированных лифта под угольной шахтой близ Шарлеруа. На последней остановке в кабину иногда тянет хлоркой. Здесь давно нет работающего бассейна.</p><h3>Что здесь делает Фонд</h3><p>Фонд SCP находит и изолирует аномалии. Местный отдел Девоса работает с Порогами — дверями, за которыми пространство перестаёт подчиняться привычным правилам. Дверь извлекают из здания целиком и перевозят в Галерею на ярусе −5.</p><h3>У кого последнее слово</h3><p>Комплексом руководит директор Бодуэн. Допуски проверяет внутренняя безопасность Вермера. За научную группу отвечает доктор Девос, за полевое прикрытие — капитан Деккер.</p><p class="rule">За жёлтую линию — только по приказу Девоса. Даже если с другой стороны зовут по имени.</p>'+next(link('people','Узнать сотрудников'),link('levels','Открыть план'));
     } else if (key === 'levels') {
-      body.innerHTML = photo('mine','Заброшенная угольная шахта над комплексом','locationPlate')+'<p>Два бронированных лифта соединяют поверхность с комплексом. Доступ к каждому сектору проверяют по бейджу и биометрии.</p><h3>Остановки лифта</h3>'+floors.map(f=>field(f[0],f[1])).join('');
+      body.innerHTML = `<div class="liftConsole"><div class="liftRail">ПУЛЬТ ШАХТНОГО ЛИФТА</div><div class="liftGrid"><nav class="liftKeys" aria-label="Выбор яруса">${floors.map(([label],i)=>{const [number,title]=label.split(' · ');return '<button class="liftKey" data-floor="'+i+'" aria-label="Ярус '+number+'. '+title+'" aria-controls="lift-sector"><b>'+number+'</b><span>'+title+'</span></button>'}).join('')}</nav><section id="lift-sector" class="liftView"><figure class="liftShot"><img alt=""><figcaption></figcaption></figure><div class="liftInfo" aria-live="polite"><h3></h3><p></p></div></section></div></div><p class="liftAccess">Два бронированных лифта соединяют поверхность с комплексом. Доступ к каждому сектору проверяют по бейджу и биометрии.</p>`;
+      chooseFloor(0);
     } else if (key === 'objects') {
       body.innerHTML = photo('pool','Кафельный зал за голубой дверью из Остенде','locationPlate')+'<p class="lead">Порог сохраняет вид двери из здания, где его нашли. Поэтому в одной бетонной стене могут соседствовать больничная створка, судовой люк и латунные двери лифта.</p><h3>Опись дверей</h3>'+field('Порог-04 · Бассейн без неба','Облупленная голубая дверь из заброшенного санатория в Остенде. За ней видны кафель и стоячая вода. В материалах описи указан класс Евклид.')+field('Порог-09 · Лифт в 1974-й','Латунные створки лифта из брюссельского отеля. На первом полевом кадре — бордовый ковёр гостиничного коридора. Класс Евклид.')+field('Порог-14 · Лишний угол','Стальная дверь из подвала клиники в Генте. На карточке отмечена визуальная когнитивная угроза. Класс Кетер.')+field('Порог-17 · Скотобойня под пеплом','Ржавая дверь холодильной камеры. В описи упомянут индустриальный пейзаж за порогом. Класс Кетер.')+'<h3>Оборудование смены</h3>'+photo('anchor','Полевая зарисовка Якоря реальности','objectPlate')+'<h4>Якорь реальности Скрэнтона</h4><p>ЯРС стабилизирует пространство рядом с аномалией. Полевые группы перевозят прибор отдельно от двери. Уровень Юма на датчиках показывает, насколько местная реальность отклоняется от обычной.</p><h4>Скрининговые линзы</h4><p>Защитные линзы используют при работе с визуальными когнитивными угрозами. У Девоса их легко узнать по узким красным стёклам.</p>';
     } else {
@@ -206,6 +220,7 @@ function mountArchive(root) {
   }
   function click(e) {
     const b = e.target.closest('button');
+    if (b && b.dataset.floor !== undefined) {chooseFloor(Number(b.dataset.floor));return;}
     if (!b) { if (e.target === doc) { const r=doc.getBoundingClientRect(); if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) doc.close(); } return; }
     if (b === pause) {paused=!paused;playFeed();}
     else if (b.dataset.open) render(b.dataset.open);
