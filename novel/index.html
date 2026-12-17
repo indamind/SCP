@@ -103,6 +103,22 @@ body:has(.sprite) #text{width:min(47vw,710px)}
 }
 @media(prefers-reduced-motion:reduce){.actor{transition:none}}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+/* The stage shadow is behind the actor. The dialogue panel forms the lower edge. */
+#photo.sprite{mask-image:none;-webkit-mask-image:none;z-index:1;overflow:hidden;height:94dvh}
+#photo.sprite .actor{mask-image:none;-webkit-mask-image:none;object-position:center bottom;height:102%;filter:drop-shadow(3px 4px 12px #04070991)}
+body:has(.sprite) main{z-index:2}
+body:has(.sprite) #shade{background:radial-gradient(ellipse 20% 52% at 75% 37%,#bd876034,transparent 95%),linear-gradient(90deg,#080d0f 0%,#080d0f 34%,#080d0fd9 50%,transparent 68%),linear-gradient(#050a0d99,transparent 24%,transparent 82%,#05090cf5)}
+body:has(.sprite) #back{filter:blur(2px) brightness(.66)}
+.moods .litPreview,.grid .litPreview{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:top;background:radial-gradient(ellipse at 50% 40%,#393b38,#0a0f10);margin-bottom:8px}
+.moods .litPreview{aspect-ratio:1/2;object-fit:contain}
+@media(max-aspect-ratio:1/1){
+ #photo.sprite .actor{object-position:center top}
+ #photo.sprite{height:var(--portrait,56dvh);top:6dvh}
+ body:has(.sprite) #shade{background:radial-gradient(ellipse 44% 34% at 48% 28%,#bd987031,transparent 95%),linear-gradient(#050a0ccc,transparent 18%,transparent 42%,#080d0f 72%)}
+ body:has(.sprite) #text{position:relative}
+ body:has(.sprite) #text::before{content:"";position:absolute;inset:0 -6vw;z-index:-1;background:#080d0f}
+ body:has(.sprite) #text>.tag{border-top:1px solid #e4dcc151}
+}
 </style>
 <div id="back"></div><div id="photo"></div><div id="shade"></div>
 <header><span><span class="dot"></span>SCP <span class="hide"> FOUNDATION </span> / BE-19</span><div class="row"><button id="sound" onclick="audioToggle()">Звук выкл</button><button onclick="slots()">Сейвы</button><button onclick="home()">Меню</button></div></header>
@@ -388,7 +404,7 @@ function adaptPortrait(){
  const h=document.documentElement.clientHeight
  const panel=$('text')
  if(!panel)return
- const height=Math.min(h*.60,panel.getBoundingClientRect().top+scrollY-h*.06)
+ const height=panel.getBoundingClientRect().top+scrollY-photo.getBoundingClientRect().top
  if(height<h*.26)stage.style.paddingTop=Math.ceil(h*.32)+'px'
  else stage.style.paddingTop=''
  photo.parentElement.style.setProperty('--portrait',Math.max(h*.26,height)+'px')
@@ -398,6 +414,117 @@ function resetFit(){
  adaptPortrait()
 }
 window.addEventListener('resize',resetFit)
+// Stage lighting. Coordinates are in the sprite sheet's 1024-unit vertical space.
+// Where a sleeve meets a sheet boundary, its contour follows the shoulder and elbow.
+const cuts={
+ 'v0-0':[[[325,370,740,875,9]],[[313,354,693,781,12]]],
+ 'v0-1':[[],[[293,338,606,733,31]]],
+ 'v0-2':[[[325,391,540,633,21]],[[304,357,502,622,10],[609,694,744,827,9]]],
+ 'v0-3':[[],[[299,364,526,626,43],[686,793,843,948,9]]],
+ 'v1-0':[[[312,367,514,622,32]],[[320,385,547,671,33]]],
+ 'v1-1':[[[476,553,621,686,15]],[[279,326,521,737,30]]],
+ 'v1-2':[[],[]],
+ 'v1-3':[[],[[237,284,422,567,25],[482,577,666,835,15]]],
+ 'v2-0':[[[311,361,537,683,24],[869,942,1030,1290,9]],[[314,357,536,685,22],[870,961,1030,1290,10]]],
+ 'v2-1':[[[294,344,481,586,28],[876,961,1030,1290,8]],[]],
+ 'v2-2':[[[337,395,560,681,24],[828,938,1030,1290,10]],[[295,352,551,842,26],[883,969,1030,1290,9]]],
+ 'v2-3':[[[331,386,535,631,34],[825,951,1030,1290,10]],[[298,358,551,646,37],[833,957,1030,1290,10]]],
+ 'v3-0':[[[339,395,528,741,22]],[]],
+ 'v3-1':[[[328,374,501,571,32]],[]],
+ 'v3-2':[[],[[352,407,470,537,12]]],
+ 'v3-3':[[[314,388,495,558,16]],[[327,404,545,636,36]]],
+ 'v4-0':[[[315,362,517,793,27]],[[315,365,530,821,28]]],
+ 'v4-1':[[[305,367,495,588,26]],[[280,347,559,754,34]]],
+ 'v4-2':[[[319,389,596,695,37]],[[301,364,613,718,38]]],
+ 'v4-3':[[],[[277,337,535,656,31]]]
+}
+const stageCache=new Map()
+const rimWeights=Array.from({length:29},(_,d)=>.13*.87**(d-1)/(1-.87**28))
+function renderActor(id,img){
+ if(stageCache.has(id))return stageCache.get(id)
+ const pad=80,w=img.naturalWidth+pad*2,h=img.naturalHeight
+ const card=document.createElement('canvas');card.width=w;card.height=h
+ const g=card.getContext('2d',{willReadFrequently:true})
+ g.drawImage(img,pad,0)
+ const frame=g.getImageData(0,0,w,h),a=frame.data,source=a.slice(),stride=w*4
+ for(const side of [0,1]){
+  const dir=side?-4:4
+  for(const [y0,y1,y2,y3,r] of cuts[id][side]){
+   for(let y=y0;y<Math.min(h,y3);y++){
+    const u=y<y1?(y1-y)/(y1-y0):y>y2?(y-y2)/(y3-y2):0
+    const width=r*(1-u**1.58)**.72*(1-.14*Math.sin(Math.PI*(y-y1)/(y2-y1)))
+    let p=y*stride+(side?w-1-pad:pad)*4
+    let inset=0
+    while(source[p+3]<170&&inset<20){p+=dir;inset++}
+    if(inset>=20)continue
+    for(let d=0;d<width;d++){
+     const out=p-d*dir,ref=p+dir*(2+Math.floor(d*.38))
+     const k=d/width,factor=1-.33*k*k
+     for(let c=0;c<3;c++)a[out+c]=source[ref+c]*factor
+     a[out+3]=255*Math.min(1,width-d)
+    }
+   }
+  }
+ }
+ // Warm key from above, soft blue bounce from the corridor and amber light from the door.
+ const pose=+id[3],warm=pose===2,alarm=pose===3
+ for(let y=0;y<h;y++){
+  const height=y/h,head=Math.exp(-((height-.158)**2)/.024)
+  const fall=1-.38*height
+  for(let x=pad-50;x<w-pad+50;x++){
+   const p=y*stride+x*4
+   if(a[p+3]<2)continue
+   const u=x/w,light=head*(1-.5*u)
+   const Y=(a[p]*.3+a[p+1]*.6+a[p+2]*.1)/255
+   const key=(.16+.30*light+.055*(1-u))*(1.15-Y)
+   const bounce=(1-u)*fall*(1-Y)
+   let left=0,right=0
+   for(let d=1;d<=28;d++){
+    const q=Math.max(0,y-(d>>1))*stride+x*4
+    const f=rimWeights[d]
+    left+=(1-a[q+3-d*4]/255)*f
+    right+=(1-a[q+3+d*4]/255)*f
+   }
+   const blue=left*fall*(1-Y)*Math.min(1,2*(1-u)),gold=right*fall*(1-Y)*Math.min(1,2*u)
+   const face=light*(warm?10:6)
+   a[p]=a[p]*(1+key)+face+blue*57+gold*(alarm?166:130)+bounce*7
+   a[p+1]=a[p+1]*(1+key)+face*.86+blue*97+gold*(alarm?45:81)+bounce*15
+   a[p+2]=a[p+2]*(1+key)+face*.85+blue*117+gold*(alarm?31:51)+bounce*23
+  }
+ }
+ g.putImageData(frame,0,0)
+ stageCache.set(id,card)
+ if(stageCache.size>6){
+  const first=stageCache.keys().next().value
+  stageCache.get(first).width=0
+  stageCache.delete(first)
+ }
+ return card
+}
+function litPose(id,source,el){
+ try{
+  const c=renderActor(id,source)
+  el.width=c.width;el.height=c.height
+  el.getContext('2d').drawImage(c,0,0)
+ }catch{
+  el.width=source.naturalWidth;el.height=source.naturalHeight
+  el.getContext('2d').drawImage(source,0,0)
+ }
+}
+function lightGallery(){
+ for(const img of modal.querySelectorAll('img[data-lit]')){
+  function show(){
+   if(!img.isConnected)return
+   const c=document.createElement('canvas')
+   litPose(img.dataset.lit,img,c)
+   c.className=img.className+' litPreview'
+   c.setAttribute('role','img');c.setAttribute('aria-label',img.alt)
+   img.replaceWith(c)
+  }
+  if(img.complete&&img.naturalWidth)show();else img.onload=show
+ }
+}
+
 let shown='',activeLayer
 function art(id=''){
  if(id&&!data.seen.includes(id))data.seen.push(id)
@@ -407,8 +534,8 @@ function art(id=''){
  if(isSprite){
   photo.className='sprite'
   photo.style.backgroundImage='none'
-  const img=new Image()
-  img.src=files[id];img.alt=cast[+id[1]][0]+' · '+emotions[+id[3]]
+  const src=new Image(),img=document.createElement('canvas')
+  img.setAttribute('role','img');img.setAttribute('aria-label',cast[+id[1]][0]+' · '+emotions[+id[3]])
   img.className='actor';img.dataset.pose=id
   if(!sameMan)photo.replaceChildren()
   photo.append(img);activeLayer=img
@@ -423,7 +550,8 @@ function art(id=''){
     setTimeout(()=>{if(activeLayer!==old)old.remove()},155)
    }
   }
-  if(img.complete)enter();else{img.style.visibility='hidden';img.onload=()=>{img.style.visibility='';enter()}}
+  src.onload=()=>{if(img!==activeLayer)return;litPose(id,src,img);enter()}
+  src.src=files[id]
  }else{
   activeLayer=null;photo.replaceChildren();photo.className=''
   photo.style.backgroundImage=id?'url('+files[id]+')':'none'
@@ -433,7 +561,7 @@ function art(id=''){
 function expressions(r){
  const who=cast[r][0],list=emotions.map((e,m)=>{
  const id=sprite(r,m)
- return data.seen.includes(id)?btn("view('"+id+"',true)",'<img src="'+files[id]+'" alt="">'+e):'<span class="locked" aria-label="Закрыто">×　0'+(m+1)+'</span>'
+ return data.seen.includes(id)?btn("view('"+id+"',true)",'<img data-lit="'+id+'" src="'+files[id]+'" alt="'+e+'">'+e):'<span class="locked" aria-label="Закрыто">×　0'+(m+1)+'</span>'
  }).join('')
  pop('Личное дело / '+who,'<h2>'+who+'</h2><small>Позы и эмоции открываются по ходу игры</small><div class="grid moods">'+list+'</div><div class="row">'+btn('gallery()','← Галерея')+btn("view('p"+cast[r][2]+"-0',true)",'Исходный портрет')+'</div>')
 }
@@ -510,10 +638,10 @@ scrollTo(0,0);resetFit();tone(340,.08,.02)
 function rewind(){let j=s.history.findLastIndex(x=>['risk','empty','second'].includes(x.node));if(j>=0){s.history.length=j+1;undo()}else home()}
 stage.onclick=e=>{if(advance&&!e.target.closest('.choice,.menu'))advance()}
 document.onkeydown=e=>{if(modal.open||!s||e.repeat)return;if(e.key=='ArrowLeft')undo();if([' ','ArrowRight','Enter'].includes(e.key)&&advance&&document.activeElement.tagName!='BUTTON'){e.preventDefault();advance()}if(+e.key)stage.querySelectorAll('.choice')[+e.key-1]?.click()}
-function pop(t,h){modal.innerHTML='<div class="row"><span class="tag">'+t+'</span>'+btn('modal.close()','Закрыть ×')+'</div>'+h;if(!modal.open)modal.showModal();modal.scrollTop=0}
-function view(id,from=false){pop('BE-19 / '+(id[0]=='s'?'Фотоплёнка':id[0]=='v'?cast[+id[1]][0]+' · '+emotions[+id[3]]:'Личное дело'),'<img class="big" src="'+files[id]+'">'+(from?btn(id[0]=='v'?'expressions('+id[1]+')':'gallery()','← Назад'):''))}
+function pop(t,h){modal.innerHTML='<div class="row"><span class="tag">'+t+'</span>'+btn('modal.close()','Закрыть ×')+'</div>'+h;if(!modal.open)modal.showModal();modal.scrollTop=0;lightGallery()}
+function view(id,from=false){pop('BE-19 / '+(id[0]=='s'?'Фотоплёнка':id[0]=='v'?cast[+id[1]][0]+' · '+emotions[+id[3]]:'Личное дело'),'<img class="big" '+(id.startsWith('v')?'data-lit="'+id+'"':'')+' src="'+files[id]+'">'+(from?btn(id[0]=='v'?'expressions('+id[1]+')':'gallery()','← Назад'):''))}
 function gallery(){let n=cast.filter((c,j)=>data.seen.includes('s'+(j+1))).length
-pop('Галерея　/　'+n+' из 5','<h2>Личные дела</h2><div class="grid">'+cast.map((c,r)=>btn("expressions("+r+")",'<img src="'+files[sprite(r,0)]+'">'+c[0].split(' ')[0])).join('')+'</div><small>Проявленные кадры</small><div class="grid">'+cast.map((c,j)=>{let id='s'+(j+1);return data.seen.includes(id)?btn("view(\'"+id+"\',true)",'<img src="'+files[id]+'">'):'<span class="locked">×　0'+(j+1)+'</span>'}).join('')+'</div>'+btn('journal()','Концовки →'))}
+pop('Галерея　/　'+n+' из 5','<h2>Личные дела</h2><div class="grid">'+cast.map((c,r)=>btn("expressions("+r+")",'<img data-lit="'+sprite(r,0)+'" src="'+files[sprite(r,0)]+'" alt="">'+c[0].split(' ')[0])).join('')+'</div><small>Проявленные кадры</small><div class="grid">'+cast.map((c,j)=>{let id='s'+(j+1);return data.seen.includes(id)?btn("view(\'"+id+"\',true)",'<img src="'+files[id]+'">'):'<span class="locked">×　0'+(j+1)+'</span>'}).join('')+'</div>'+btn('journal()','Концовки →'))}
 function journal(){
  const cards=endings.map((title,i)=>{
  const num=String(i+1).padStart(2,'0'),index='<span class="index">'+num+'</span>'
