@@ -309,6 +309,25 @@ body:has(#text) #text.compact p{font-size:16px;line-height:1.25}
 @media(orientation:landscape) and (max-height:540px){
  body:has(#text) #stage #text{height:calc(100svh - 104px)}
 }
+@media(max-aspect-ratio:1/1){
+ body.still #back,body.still #shade{display:none}
+ body.still{background:#080d0f;overflow-x:clip}
+ body.still #photo,body.still #stage .expand{
+  width:var(--stillHeight);height:var(--stillHeight);top:var(--stillTop);bottom:auto;
+  left:0;right:0;margin:0 auto;translate:none
+ }
+ body.still #photo{background-position:center;background-size:contain;mask-image:none;-webkit-mask-image:none}
+ body.still #photo:before,body.still #photo:after{
+  content:'';position:absolute;inset:0;background:inherit;transform:scaleX(-1);
+  filter:blur(1px);
+ }
+ body.still #photo:before{left:-100%;right:100%;clip-path:inset(0)}
+ body.still #photo:after{left:100%;right:-100%;clip-path:inset(0)}
+ body.still #shade{display:block;background:transparent;backdrop-filter:blur(6px) brightness(.72);-webkit-backdrop-filter:blur(6px) brightness(.72);--rim:max(0px, (100vw - var(--stillHeight)) / 2);--fade:linear-gradient(to right,black,transparent var(--rim),transparent calc(100% - var(--rim)),black);mask-image:var(--fade);-webkit-mask-image:var(--fade)}
+ body.still #stage .expand{align-items:flex-end;justify-content:flex-end;padding:6px}
+ body.still #stage .expand svg{padding:7px;background:#06090c85}
+ body.still header{top:0;min-height:max(42px,7dvh)}
+}
 </style>
 <div id="back"></div><div id="photo"></div><div id="shade"></div>
 <header><span><span class="dot"></span>SCP <span class="hide"> FOUNDATION </span> / BE-19</span><div class="row"><button id="sound" onclick="audioToggle()">Звук выкл</button><button onclick="slots()">Сейвы</button><button onclick="home()">Меню</button></div></header>
@@ -618,7 +637,7 @@ function resetFit(){
  if(!portrait)return
  const edge=panel.offsetTop, top=photo.offsetTop
  document.body.style.setProperty('--portrait',Math.max(0,edge-top)+'px')
- const start=Math.max(42,h*.07),height=Math.max(0,Math.min(innerWidth,edge-start))
+ const start=Math.ceil(Math.max(42,h*.07)),height=Math.max(0,Math.min(innerWidth,Math.floor(edge)-start))
  document.body.style.setProperty('--stillTop',Math.floor(start+(edge-start-height)/2)+'px')
  document.body.style.setProperty('--stillHeight',height+'px')
 }
