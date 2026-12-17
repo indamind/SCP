@@ -161,6 +161,63 @@ dialog:has(.big) .row{gap:8px}dialog:has(.big) button{white-space:nowrap;min-hei
 .still footer{left:0;right:0;padding:6px 4vw max(6px,env(safe-area-inset-bottom))}
 }
 @media(max-width:370px){footer,footer .row{font-size:9px;letter-spacing:0;gap:7px}}
+dialog:has(.shelf,.collection){
+ background:radial-gradient(ellipse at 12% 0,#292421,transparent 58%),#0d1012;
+ border:1px solid #d5bd932e;padding:clamp(16px,3vw,34px);max-height:95dvh;width:min(95vw,1170px);scrollbar-width:thin;scrollbar-color:#775743 transparent
+}
+dialog:has(.shelf,.collection)>.row{font-size:16px;border-bottom:1px solid #c6b6a436;padding-bottom:13px}
+.shelf h2,.collection h2{color:#f6eee0;margin:16px 0 22px;line-height:1;font-size:clamp(37px,4.7vw,62px)}
+.covers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(9px,1vw,15px)}
+.cover{isolation:isolate;position:relative;overflow:hidden;aspect-ratio: .59;box-shadow:0 6px 12px #0006;background:#171516;display:flex;align-items:end;container-type:inline-size}
+.cover img{position:absolute;height:calc(var(--z)*100%);width:auto;max-width:none;left:50%;top:32%;translate:calc(-1 * var(--x)) calc(-1 * var(--y));z-index:-3;filter:brightness(1.16);transition:scale .45s,filter .35s;transform-origin:var(--x) var(--y)}
+.cover::before,.cover::after{content:'';position:absolute;inset:0;pointer-events:none}
+.cover::before{background:linear-gradient(180deg,#0e0e1114,transparent 35%,#08090938 54%,#08090af5 96%),linear-gradient(90deg,#121010b8,transparent 25%,transparent 80%,#150e1055);z-index:-2}
+.cover::after{border:1px solid #ecd7af45;inset:5px;transition:border-color .25s}
+.cover:hover img,.cover:focus-visible img{scale:1.04;filter:brightness(1.34)}
+.cover:hover::after,.cover:focus-visible::after{border-color:#f5ce99ae}
+.caption{width:100%;padding:0 10% 11%;font:normal clamp(22px,16cqw,38px)/1 Georgia,serif;letter-spacing:-.04em;color:#fff4df;text-shadow:0 2px 6px #000}
+.count{display:flex;align-items:center;gap:10px;font:11px/1 monospace;letter-spacing:1px;color:#edc39d;margin-top:12px}
+.count:after{content:'';flex:1;height:1px;background:#d3ab785c}
+.cover:last-child{grid-column:1/-1;aspect-ratio:auto;height:82px}
+.cover:last-child img{width:100%;height:100%;object-fit:cover;object-position:50% 59%;top:50%;filter:brightness(.85)}
+.cover:last-child:before{background:linear-gradient(90deg,#090b0de8,transparent 65%,#0d0e10bb)}
+.cover:last-child .caption{padding:0 24px;align-self:center;display:flex;justify-content:space-between;font-size:28px}
+.cover:last-child .count{margin:0}
+.shelf>.row{margin-top:16px;font-size:16px}.shelf>.row button{padding:6px 0;color:#e5bf9e}
+dialog:has(.collection){width:min(95vw,900px)}
+.collection>button{margin-top:14px;font-size:15px;color:#e5bf9e}
+.collection .album{margin-bottom:4px;gap:14px}
+.collection .album img,.collection .locked{border:1px solid #dcbb8a35}
+.collection .locked{background:radial-gradient(#242524,#121414);color:#ab9272;font:13px monospace}
+@media(max-width:760px){
+ .covers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cover,.cover:last-child{aspect-ratio:auto;height:clamp(151px,calc((95dvh - 219px)/3),57vw);grid-column:auto}
+ .cover:last-child .caption,.caption{font-size:clamp(21px,6.4vw,32px);padding:0 10% 13px;display:block;align-self:end}
+ .cover:last-child .caption{font-size:clamp(16px,5vw,25px)}
+ .count,.cover:last-child .count{margin-top:7px;font-size:10px}
+ .cover:last-child:before{background:linear-gradient(transparent 36%,#070909fa)}
+ .shelf h2,.collection h2{margin:13px 0 16px}
+ .collection .album{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .collection .album button{font-size:16px}
+ .shelf>.row{margin-top:10px}
+}
+@media(min-width:761px){.cover:not(:last-child) img{height:calc(var(--z)*92%);top:35%}}
+@media(max-width:760px){
+ .cover,.cover:last-child{height:clamp(124px,calc((95dvh - 211px)/3),57vw)}
+ .covers{gap:9px}
+ .collection .album:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .collection .album button{font-size:14px}
+}
+@media(min-width:481px) and (max-width:760px){.cover img{min-height:110%;min-width:100%;object-fit:cover}.cover:not(:last-child){min-height:22vw}}
+@media(max-height:700px) and (max-width:480px){
+ .shelf h2{margin:8px 0 12px;font-size:32px}
+ .cover img{height:calc(var(--z)*92%);top:30%}
+ .cover:last-child img{height:100%;top:50%}
+ .shelf>.row{margin-top:4px}
+ .caption{font-size:21px}
+ .count,.cover:last-child .count{margin-top:5px}
+}
+@media(max-width:350px){.shelf>.row{margin-top:0}}
 </style>
 <div id="back"></div><div id="photo"></div><div id="shade"></div>
 <header><span><span class="dot"></span>SCP <span class="hide"> FOUNDATION </span> / BE-19</span><div class="row"><button id="sound" onclick="audioToggle()">Звук выкл</button><button onclick="slots()">Сейвы</button><button onclick="home()">Меню</button></div></header>
@@ -492,12 +549,9 @@ function art(id=''){
  }
  shown=id
 }
-function expressions(r){
- const who=cast[r][0],list=emotions.map((e,m)=>{
- const id=sprite(r,m)
- return data.seen.includes(id)?btn("view('"+id+"',true)",'<img src="'+files[id]+'" alt="'+e+'">'+e):'<span class="locked" aria-label="Закрыто">×　0'+(m+1)+'</span>'
- }).join('')
- pop('Личное дело / '+who,'<h2>'+who+'</h2><small>Позы и эмоции открываются по ходу игры</small><div class="grid moods">'+list+'</div><small>Вдвоём</small>'+album(pairs[r],r+2)+'<div class="row">'+btn('gallery()','← Галерея')+btn("view('p"+cast[r][2]+"-0',true)",'Исходный портрет')+'</div>')
+function collection(r){
+ const ids=r===5?reels:pairs[r],title=r===5?'Ночная смена':cast[r][0]
+ pop('BE-19　/　'+progressOf(ids),'<section class="collection">'+btn('gallery()','← Галерея')+'<h2>'+title+'</h2>'+album(ids,r+2)+'</section>')
 }
 
 $('back').style.backgroundImage='url('+files.s0+')'
@@ -757,16 +811,23 @@ function view(id,from=false){
  const r=pairs.findIndex(ids=>ids.includes(id))
  const label=r!==-1?cast[r][0]:'BE-19'
  const title=names[id]||(id[0]==='e'?endings[+id.slice(1)]:id[0]==='v'?cast[+id[1]][0]+' · '+emotions[+id[3]]:'Личное дело')
- const back=from===-1?'journal()':from>=2?'expressions('+(from-2)+')':id[0]==='v'?'expressions('+id[1]+')':id[0]==='e'?'journal()':'gallery()'
+ const back=from===-2?'journal(true)':from===-1?'journal()':from>=2?'collection('+(from-2)+')':id[0]==='e'?'journal()':'gallery()'
  pop(label+' / '+title,'<img alt="'+title+'" class="big" src="'+files[id]+'">'+(from?btn(back,'← Назад'):''))
 }
+const progressOf=ids=>ids.filter(id=>data.seen.includes(id)).length+' / '+ids.length
+const covers=[
+ ['m5',52,24,2.4],['m1',56,19,2.25],['m7',57,18.5,2.14],
+ ['s4',56,23,2.2],['m9',51,22,2.42],['s6',50,50,1]
+]
 function gallery(){
- const count=stills.filter(id=>data.seen.includes(id)).length
- const entries=cast.map((c,r)=>btn("expressions("+r+")",'<img src="'+files[sprite(r,0)]+'" alt="">'+c[0].split(' ')[0])).join('')
- const groups=pairs.map((ids,r)=>'<small>'+cast[r][0]+'</small>'+album(ids)).join('')
- pop('Галерея　/　'+count+' из '+stills.length,'<h2>Личные дела</h2><div class="grid">'+entries+'</div><h2>Вдвоём</h2>'+groups+'<small>Ночная смена</small>'+album(reels)+btn('journal()','Концовки →'))
+ const entries=covers.map(([key,x,y,z],r)=>{
+ const title=r===5?'Ночная смена':cast[r][0].split(' ')[0]
+ const count=progressOf(r===5?reels:pairs[r])
+ return '<button class="cover" onclick="collection('+r+')" style="--x:'+x+'%;--y:'+y+'%;--z:'+z+'"><img alt="" src="'+files[key]+'"><span class="caption">'+title+'<span class="count">'+count+'</span></span></button>'
+ }).join('')
+ pop('BE-19　/　Фотоархив','<section class="shelf"><h2>Галерея</h2><div class="covers">'+entries+'</div><div class="row"><small>'+progressOf(stills)+' кадров</small>'+btn('journal(true)','Концовки　→')+'</div></section>')
 }
-function journal(){
+function journal(fromGallery=false){
  const cards=endings.map((title,i)=>{
  const num=String(i+1).padStart(2,'0'),index='<span class="index">'+num+'</span>'
  if(!data.ends.includes(i))return '<div class="sealed" role="img" aria-label="Концовка '+num+' закрыта">'+index+'<span class="fog" aria-hidden="true"></span><svg aria-hidden="true" width="17" height="20" viewBox="0 0 18 21" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="9" width="14" height="10" rx="1.5"/><path d="M5 9V6a4 4 0 0 1 8 0v3M9 13v3"/></svg></div>'
@@ -775,9 +836,9 @@ function journal(){
  const variants=data.variants?.[i]||[]
  const split=variants.includes('Двойная запись')
  const artId=split&&!variants.includes('Ловушка')?'s10':'e'+i
- return '<button class="revealed '+tone+'" onclick="view(&quot;'+artId+'&quot;,-1)"><img src="'+files[artId]+'" alt=""><span class="entry"><small>'+tag+'</small>'+title+'</span></button>'
+ return '<button class="revealed '+tone+'" onclick="view(&quot;'+artId+'&quot;,'+(fromGallery?-2:-1)+')"><img src="'+files[artId]+'" alt=""><span class="entry"><small>'+tag+'</small>'+title+'</span></button>'
  }).join('')
- pop('Архив　/　'+data.ends.length+' из 12','<h2>Концовки</h2><div class="log">'+cards+'</div>')
+ pop('Архив　/　'+data.ends.length+' из 12',(fromGallery?btn('gallery()','← Галерея'):'')+'<h2>Концовки</h2><div class="log">'+cards+'</div>')
 }
 function slots(){pop('Локальные сохранения','<h2>Записи</h2>'+[0,1,2].map(j=>{let v=data.slots[j];return '<div class="choice"><small>0'+(j+1)+'　'+(v?esc(v.label):'Свободно')+'</small><div class="row">'+(v?btn('loadGame(data.slots['+j+'])','Загрузить'):'')+(s?btn('record('+j+')','Сохранить'):'')+'</div></div>'}).join('')+'<p>Автосохранение доступно через «Продолжить» в меню. Используй тот же браузер и файл.</p>')}
 function record(j,confirmed=false){if(data.slots[j]&&!confirmed){pop('Сохранения','<p>Перезаписать слот 0'+(j+1)+'?</p><div class="row">'+btn('slots()','Отмена')+btn('record('+j+',true)','Перезаписать')+'</div>');return}data.slots[j]={...copyState(s),label:(s.hero||'Ника')+' / '+(s.node==='end'?endings[s.end]:['solo','ward','empty','alone','abyss','leave'].includes(s.node)?'Линия 06':cast[s.r]?.[0]||'Начало смены')+' · '+new Date().toLocaleString('ru')};save();slots()}
