@@ -281,6 +281,34 @@ body:has(#text) #text.compact p{font-size:16px;line-height:1.25}
  body:has(#text) #stage #text .next{padding:5px 0}
 }
 @media(max-width:440px){body:has(#text) #foot span{font-size:9px;letter-spacing:0;white-space:nowrap}body:has(#text) #foot .row{gap:clamp(5px,2vw,9px)}}
+#reading,#passage{display:contents}
+#rail{display:none}
+@media(max-aspect-ratio:1/1),(orientation:landscape) and (max-height:540px){
+ body:has(#text) #stage{touch-action:pan-y pinch-zoom;overflow:clip}
+ body:has(#text) #stage #text{height:clamp(170px,32svh,310px);display:flex;flex-direction:column;min-height:0;padding:0}
+ #text>.tag,#text>.next{flex:none}
+ #text>br{display:none}
+ #text>.next{align-self:flex-start}
+ #reading{display:block;position:relative;min-height:0;flex:1}
+ #passage{display:block;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;scrollbar-width:none;overflow-wrap:anywhere}
+ #passage::-webkit-scrollbar{display:none}
+ #rail{display:block;position:absolute;top:2px;bottom:2px;right:-3vw;width:3px;border-radius:4px;background:#dacdb429;pointer-events:none}
+ #rail[hidden]{display:none}
+ #rail i{display:block;width:100%;background:#fc8977;border-radius:4px}
+ #stage #text #passage h2{margin:0 0 8px;font-size:clamp(22px,3.2svh,30px)}
+ #stage #text #passage .choice{padding:10px 0;font-size:clamp(16px,2.25svh,20px);line-height:1.28}
+}
+@media(max-aspect-ratio:1/1){
+ body:has(#text) #stage #text p{font-size:clamp(16px,2.4svh,21px);line-height:1.32}
+ body:has(#text) #foot{font-size:10px;bottom:0;padding:5px 4vw max(7px,env(safe-area-inset-bottom))}
+ body:has(#text) #foot .row{gap:clamp(5px,2vw,12px);white-space:nowrap}
+ body:has(#text) #foot button{letter-spacing:1px}
+ body:has(#text) #text:before{bottom:calc(-1 * var(--footSpace,56px))}
+}
+@media(max-width:370px){body:has(#text) #foot,body:has(#text) #foot button{font-size:9px;letter-spacing:0}}
+@media(orientation:landscape) and (max-height:540px){
+ body:has(#text) #stage #text{height:calc(100svh - 104px)}
+}
 </style>
 <div id="back"></div><div id="photo"></div><div id="shade"></div>
 <header><span><span class="dot"></span>SCP <span class="hide"> FOUNDATION </span> / BE-19</span><div class="row"><button id="sound" onclick="audioToggle()">Звук выкл</button><button onclick="slots()">Сейвы</button><button onclick="home()">Меню</button></div></header>
@@ -561,6 +589,17 @@ function scaleView(btn){
  btn.textContent=near?'Дальше':'Ближе'
  btn.setAttribute('aria-pressed',String(near))
 }
+function updateRail(){
+ const p=$('passage'),rail=$('rail')
+ if(!p||!rail)return
+ const max=p.scrollHeight-p.clientHeight
+ rail.hidden=max<=1||!p.clientHeight
+ if(rail.hidden)return
+ const h=rail.clientHeight,thumb=Math.min(h,Math.max(20,h*p.clientHeight/p.scrollHeight))
+ rail.firstChild.style.height=thumb+'px'
+ rail.firstChild.style.transform='translateY('+((h-thumb)*Math.max(0,Math.min(1,p.scrollTop/max)))+'px)'
+}
+const readingObserver=new ResizeObserver(updateRail)
 function resetFit(){
  const panel=$('text')
  if(!panel)return
@@ -570,6 +609,12 @@ function resetFit(){
  document.body.style.setProperty('--footSpace',foot+'px')
  panel.classList.remove('compact')
  if(panel.offsetHeight>h-(portrait?foot+Math.min(160,h*.27):foot*2))panel.classList.add('compact')
+ const box=panel.querySelector('#reading'),para=panel.querySelector('p')
+ if(box&&para){
+  const line=parseFloat(getComputedStyle(para).lineHeight)
+  box.firstChild.style.height=box.clientHeight&&line>0?Math.max(1,Math.floor((box.clientHeight+.25)/line))*line+'px':''
+ }
+ updateRail()
  if(!portrait)return
  const edge=panel.offsetTop, top=photo.offsetTop
  document.body.style.setProperty('--portrait',Math.max(0,edge-top)+'px')
@@ -925,12 +970,28 @@ document.body.classList.toggle('still',/^[sem]/.test(pic));art(pic);data.auto=co
 let line=arr[i]||'',tag=who||(line.startsWith('@')?c[0]:line.startsWith('~')?'Голос в трубке':loc)
 advance=opts.length?null:()=>i+1<arr.length?go(node,{i:i+1}):go(dest,node==='noise'?{day:s.day+1}:{end})
 stage.innerHTML=(stills.includes(pic)||pic.startsWith('e')?'<button type="button" class="expand" aria-label="Открыть иллюстрацию" onclick="view(&quot;'+pic+'&quot;)"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M1 6V1H6M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg></button>':'')+'<section id="text" class="'+(opts.length?'choices':'')+'"><div class="tag">'+tag+'</div>'+(title?'<h2>'+title+'</h2>':'<br>')+(opts.length?opts.map(([t,fn,sub],j)=>'<button class="choice"><span class="num">0'+(j+1)+'</span>'+t+'</button>').join(''):'<p>'+prose(line.replace(/^[@~]/,'— '))+'</p><button class="next">Далее　⟶</button>')+'</section>'
+const panel=$('text')
+const reading=document.createElement('div')
+reading.id='reading'
+reading.innerHTML='<div id="passage"></div><span aria-hidden="true" id="rail" hidden><i></i></span>'
+const passage=reading.firstChild
+for(const el of panel.querySelectorAll('h2,p,.choice'))passage.append(el)
+panel.insertBefore(reading,panel.querySelector('.next'))
+passage.addEventListener('scroll',updateRail,{passive:true})
+readingObserver.disconnect()
+readingObserver.observe(passage)
+for(const el of passage.children)readingObserver.observe(el)
 stage.querySelectorAll('.choice').forEach((el,j)=>el.onclick=opts[j][1])
 $('foot').innerHTML='<div class="row">'+(s.history.length?btn('undo()','← Назад'):'')+btn('gallery()','Галерея')+(pic.startsWith('v')?'<button onclick="scaleView(this)" aria-pressed="'+document.body.classList.contains('near')+'">'+(document.body.classList.contains('near')?'Дальше':'Ближе')+'</button>':'')+(pic?btn("view(\''+pic+'\')",'Кадр'):'')+'</div><span>'+(ok?(stamp||'02:'+String(minute).padStart(2,'0')+' / 02:11'):'Без сохранения')+'</span>'
 scrollTo(0,0);resetFit();tone(340,.08,.02)
 }
 function rewind(){let j=s.history.findLastIndex(x=>['risk','empty','second'].includes(x.node));if(j>=0){s.history.length=j+1;undo()}else home()}
-stage.onclick=e=>{if(advance&&!e.target.closest('button:not(.next),.menu'))advance()}
+stage.onclick=e=>{
+ const p=$('passage')
+ if(advance&&p?.contains(e.target)&&p.clientHeight&&p.scrollHeight-p.scrollTop>p.clientHeight+1){
+   p.scrollBy(0,Math.max(42,p.clientHeight-24));return
+ }
+ if(advance&&!e.target.closest('button:not(.next),.menu'))advance()}
 document.onkeydown=e=>{if(modal.open||!s||e.repeat)return;if(e.key=='ArrowLeft')undo();if([' ','ArrowRight','Enter'].includes(e.key)&&advance&&document.activeElement.tagName!='BUTTON'){e.preventDefault();advance()}if(+e.key)stage.querySelectorAll('.choice')[+e.key-1]?.click()}
 function pop(t,h){modal.innerHTML='<div class="row"><span class="tag">'+t+'</span>'+btn('modal.close()','Закрыть ×')+'</div>'+h;if(!modal.open)modal.showModal();modal.scrollTop=0}
 function view(id,from=false){
