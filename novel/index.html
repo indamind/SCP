@@ -93,7 +93,7 @@ body:has(.sprite) #text{width:min(47vw,710px)}
  body:has(.sprite) .num{min-width:31px}
  body:has(.sprite) footer{background:#080d0f;bottom:0;left:0;right:0;padding:4px 5vw max(1.5dvh,env(safe-area-inset-bottom));gap:5px}
  body:has(.sprite) footer .row{gap:clamp(8px,3.4vw,16px)}
- body:has(.sprite) header{top:1dvh}
+
  .moods{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:370px){body:has(.sprite) footer{font-size:9px;letter-spacing:0}}
@@ -326,7 +326,16 @@ body:has(#text) #text.compact p{font-size:16px;line-height:1.25}
  body.still #shade{display:block;background:transparent;backdrop-filter:blur(6px) brightness(.72);-webkit-backdrop-filter:blur(6px) brightness(.72);--rim:max(0px, (100vw - var(--stillHeight)) / 2);--fade:linear-gradient(to right,black,transparent var(--rim),transparent calc(100% - var(--rim)),black);mask-image:var(--fade);-webkit-mask-image:var(--fade)}
  body.still #stage .expand{align-items:flex-end;justify-content:flex-end;padding:6px}
  body.still #stage .expand svg{padding:7px;background:#06090c85}
- body.still header{top:0;min-height:max(42px,7dvh)}
+ :root{--bar:calc(44px + env(safe-area-inset-top,0px))}
+ body header{top:0;height:var(--bar);padding:env(safe-area-inset-top,0px) 0 0;white-space:nowrap;gap:6px;background:transparent}
+ body header button{height:44px}
+ body header #sound{width:calc(9ch + 9px)}
+ body #photo.sprite{top:var(--bar)}
+}
+@media(max-width:350px){
+ body header .row{gap:7px}
+ body header{font-size:9px}
+
 }
 </style>
 <div id="back"></div><div id="photo"></div><div id="shade"></div>
@@ -637,7 +646,7 @@ function resetFit(){
  if(!portrait)return
  const edge=panel.offsetTop, top=photo.offsetTop
  document.body.style.setProperty('--portrait',Math.max(0,edge-top)+'px')
- const start=Math.ceil(Math.max(42,h*.07)),height=Math.max(0,Math.min(innerWidth,Math.floor(edge)-start))
+ const start=document.querySelector("header").offsetHeight,height=Math.max(0,Math.min(innerWidth,Math.floor(edge)-start))
  document.body.style.setProperty('--stillTop',Math.floor(start+(edge-start-height)/2)+'px')
  document.body.style.setProperty('--stillHeight',height+'px')
 }
